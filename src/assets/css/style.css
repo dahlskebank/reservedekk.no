@@ -570,6 +570,21 @@ section[id] {
 	font-size: var(--fs-xs);
 	letter-spacing: var(--tracking-caps-tight);
 	color: var(--ink);
+	/* Keep the three spans on a single line. Long track titles
+	   ("BARISTA: RESERVEDEKK SPESIAL") used to wrap onto two lines
+	   on narrow viewports, breaking the strip's horizontal rhythm. */
+	white-space: nowrap;
+}
+/* The centre span (title) gets ellipsis when too long. TRK/Side
+   and runtime stay intrinsic-sized; only the title flex-shrinks
+   and clips. `min-width: 0` allows the flex item to shrink below
+   its content width (overriding the default `min-width: auto`). */
+.cassette-player__title {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	text-align: center;
 }
 
 .cassette-player__screen {
@@ -1572,10 +1587,13 @@ section[id] {
 	color: var(--blood);
 }
 .cookie-toast__close {
+	/* 44 × 44 meets WCAG 2.2 target-size AA. The glyph stays 22 px
+	   — visually the × still looks like a small close button, just
+	   with a generous tap zone behind it. */
 	flex: 0 0 auto;
-	width: 22px;
-	height: 22px;
-	font-size: 18px;
+	width: 44px;
+	height: 44px;
+	font-size: 22px;
 	line-height: 1;
 	color: var(--ink);
 	background: transparent;
@@ -1631,49 +1649,21 @@ section[id] {
 	}
 }
 
-/* ---- 1024 px — hero + tracks collapse to single column -------- */
+/* ---- 1024 px — TABLET TIER ------------------------------------
+	Primary "below-desktop" breakpoint. All layout collapses happen
+	here (hero → 1-col, tracks → 1-col, shop grid → 1-col, liner
+	stacks, gallery → 2-col, press 4 → 2-col, tape-header nav wraps
+	into pill grid). Previously some of these were at 768 — that left
+	the 769–1023 tablet-landscape band with a half-desktop/half-mobile
+	layout that overflowed the viewport (nav) and clipped content
+	(shop title). Consolidating here fixes both. Phone-specific
+	tighter padding + column-count lives in the 768 block below. */
 @media (max-width: 1024px) {
-	.hero__grid {
-		grid-template-columns: 1fr;
-		gap: var(--space-7);
-	}
-	.jcard-poster {
-		max-width: 420px;
-		margin: 0 auto;
-	}
-	.tracks__grid {
-		grid-template-columns: 1fr;
-		gap: var(--space-8);
-	}
-	.liner__card {
-		grid-template-columns: 1fr 1.15fr;
-		gap: var(--space-7);
-		padding: var(--space-7);
-	}
-	.press__grid {
-		grid-template-columns: repeat(2, 1fr);
-	}
-	.credits__window {
-		height: 360px;
-	}
-}
-
-/* ---- 768 px — mobile wide ------------------------------------- */
-@media (max-width: 768px) {
-	:root {
-		--section-pad-y: var(--space-6); /* 24 */
-		--section-pad-x: var(--space-5); /* 20 */
-	}
-
-	/* Page header: hide subtitle, wrap nav under wordmark.
-		The nav turns into a row of small bordered "tape-label" pills
-		that wrap onto multiple lines as needed. Each link gets its
-		own clear tap target (≥ 40 px tall) and a subtle yellow
-		outline so it reads as a pressable chip, not floating text. */
+	/* Tape-header: subtitle hides, nav wraps into pill row */
 	.tape-header {
-		padding: var(--space-4) var(--section-pad-x);
 		flex-wrap: wrap;
 		gap: var(--space-3);
+		padding: var(--space-4) var(--section-pad-x);
 	}
 	.tape-header__subtitle {
 		display: none;
@@ -1686,7 +1676,9 @@ section[id] {
 		justify-content: center;
 	}
 	.tape-header__navlink {
-		padding: var(--space-2) var(--space-4);
+		/* Tap target: padding-top/bottom space-3 (12) + 13 px text
+		   + line-height → ~45 px. Meets WCAG 2.2 44 × 44. */
+		padding: var(--space-3) var(--space-4);
 		border: 1px solid var(--label-25);
 		background: rgba(217, 193, 121, 0.04);
 		transition:
@@ -1701,20 +1693,32 @@ section[id] {
 		border-color: var(--label-40);
 	}
 
-	/* Hero: full-bleed poster, no rotated price sticker collision */
-	.hero {
-		padding: var(--space-6) var(--section-pad-x) var(--space-4);
+	/* Hero */
+	.hero__grid {
+		grid-template-columns: 1fr;
+		gap: var(--space-7);
 	}
 	.jcard-poster {
-		max-width: 340px;
-	}
-	.cassette-player__price {
-		top: -14px;
-		right: -10px;
-		transform: rotate(6deg);
+		max-width: 420px;
+		margin: 0 auto;
 	}
 
-	/* Section-head: drop the right-aligned RTL to a new line */
+	/* Tracks single col */
+	.tracks__grid {
+		grid-template-columns: 1fr;
+		gap: var(--space-8);
+	}
+
+	/* Track-active highlight breakout shrinks — card gutter on
+	   tablet + mobile is tighter, 10 px bleed looked rendering-
+	   glitch-y against the card edge. */
+	.track-row.is-active {
+		box-shadow:
+			-6px 0 0 var(--label-40),
+			6px 0 0 var(--label-40);
+	}
+
+	/* Section-head: RTL note drops to new line */
 	.section-head {
 		flex-wrap: wrap;
 		gap: var(--space-3) var(--space-4);
@@ -1724,7 +1728,75 @@ section[id] {
 		margin-left: 0;
 	}
 
-	/* Tracks */
+	/* Liner card stacks (was 1fr 1.15fr at this break) */
+	.liner__card {
+		grid-template-columns: 1fr;
+		gap: var(--space-7);
+		padding: var(--space-7);
+	}
+	.liner__margin {
+		display: none;
+	}
+
+	/* Contact sheet 3 → 2 col */
+	.sheet__grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+
+	/* Shop: 2 → 1 col, inside each card sleeve + meta stays
+	   side-by-side at this tier. */
+	.shop__grid {
+		grid-template-columns: 1fr;
+		gap: var(--space-4);
+	}
+	.shop__card {
+		grid-template-columns: 130px 1fr;
+		gap: var(--space-4);
+	}
+
+	/* Press grid 4 → 2x2 */
+	.press__grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+
+	/* Credits window slightly shorter to match viewport proportions */
+	.credits__window {
+		height: 360px;
+	}
+
+	/* Entrance stagger — halve the delays so the orchestrated load
+	   feels snappier on smaller devices. Total sequence ≈ 560 ms. */
+	.tape-header    { animation-delay: 0ms; }
+	.jcard-poster   { animation-delay: 80ms; }
+	.cassette-player{ animation-delay: 140ms; }
+	.tagline        { animation-delay: 200ms; }
+}
+
+/* ---- 768 px — PHONE TIER --------------------------------------
+	Pure phone refinements on top of the tablet collapse above:
+	tighter section + card padding, smaller poster, shorter credits
+	window, footer stacks. Layout collapses already happened at
+	1024; this tier only adjusts density. */
+@media (max-width: 768px) {
+	:root {
+		--section-pad-y: var(--space-6); /* 24 */
+		--section-pad-x: var(--space-5); /* 20 */
+	}
+
+	/* Hero padding recalculates via the new --section-pad-x */
+	.hero {
+		padding: var(--space-6) var(--section-pad-x) var(--space-4);
+	}
+	.jcard-poster {
+		max-width: 340px; /* override tablet's 420 */
+	}
+	.cassette-player__price {
+		top: -14px;
+		right: -10px;
+		transform: rotate(6deg);
+	}
+
+	/* Tracks — tighter card + row */
 	.tracks__side {
 		padding: var(--space-5) var(--space-4);
 	}
@@ -1733,44 +1805,24 @@ section[id] {
 		gap: var(--space-3);
 	}
 
-	/* Liner notes: stack heading + body, drop the red margin line */
+	/* Liner card tighter */
 	.liner__card {
-		grid-template-columns: 1fr;
 		gap: var(--space-5);
 		padding: var(--space-6) var(--space-5);
 	}
-	.liner__margin {
-		display: none;
-	}
 
-	/* Contact sheet: 3-col → 2-col */
-	.sheet__grid {
-		grid-template-columns: repeat(2, 1fr);
-	}
+	/* Gallery + press card padding tighter */
 	.sheet__card {
 		padding: var(--space-4);
 	}
-
-	/* Shop cards: stack cover over meta */
-	.shop__grid {
-		grid-template-columns: 1fr;
-		gap: var(--space-4);
-	}
 	.shop__card {
-		grid-template-columns: 130px 1fr;
-		gap: var(--space-4);
 		padding: var(--space-4);
-	}
-
-	/* Press grid: keep 2x2 */
-	.press__grid {
-		grid-template-columns: repeat(2, 1fr);
 	}
 	.press__card {
 		padding: var(--space-4);
 	}
 
-	/* Credits window shrinks proportionally */
+	/* Credits window shrinks further */
 	.credits__window {
 		height: 320px;
 	}
@@ -1783,12 +1835,19 @@ section[id] {
 	}
 }
 
-/* ---- 540 px — narrow mobile (phones) --------------------------
-	At this width the 130 px sleeve column is too cramped for the
-	"RESERVEDEKK" Permanent Marker title beside it — the title
-	overflowed its column and got clipped at the viewport edge.
-	Stack sleeve over meta so both get the full card width. */
+/* ---- 540 px — NARROW MOBILE refinements -----------------------
+	Final tier for small phones. The shop card's sleeve + meta
+	side-by-side is too cramped here, so the card stacks. A few
+	decorative items that competed for attention on narrow screens
+	are either repositioned (price sticker, modal close) or dropped
+	entirely (section-head RTL, which was a marginal note designed
+	for the desktop right-gutter — on a full-width wrap it reads
+	as a competing subtitle). Optional aspect-ratio swap on the
+	cassette player: 16:9 → 4:3 gives 16:9-native tracks pillarbox
+	while the 2.40:1 main film still letterboxes but gets more
+	vertical room. */
 @media (max-width: 540px) {
+	/* Shop card stacks fully */
 	.shop__card {
 		grid-template-columns: 1fr;
 		gap: var(--space-4);
@@ -1796,6 +1855,58 @@ section[id] {
 	.shop__sleeve {
 		max-width: 180px;
 		margin: 0 auto;
+	}
+
+	/* Price sticker moves inside the player (avoids edge clipping) */
+	.cassette-player__price {
+		top: -10px;
+		right: 8px;
+	}
+
+	/* Cassette-player screen 16:9 → 4:3 for better vertical density
+	   on narrow screens. Main film 2.40:1 still letterboxes; 16:9
+	   tracks pillarbox slightly. */
+	.cassette-player__screen {
+		aspect-ratio: 4 / 3;
+	}
+
+	/* Section-head RTL is a marginal decoration; hide on narrow
+	   mobile where it would otherwise read as a competing subtitle
+	   under the handwritten section title. */
+	.section-head__rtl {
+		display: none;
+	}
+
+	/* Tape-header nav: explicit 3-col grid (3 + 2 layout) instead
+	   of flow-wrap so the second row doesn't orphan-center. */
+	.tape-header__nav {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+	}
+
+	/* Credits window shorter — 320 was ~48% of iPhone SE height */
+	.credits__window {
+		height: 260px;
+	}
+
+	/* Legal modal close button moves inside the dialog so it never
+	   clips off the right edge of narrow viewports. Hover rotation
+	   is preserved via the existing :hover rule. */
+	.legal-modal__close {
+		top: 8px;
+		right: 8px;
+	}
+}
+
+/* ---- 420 px — smallest-phone refinements ----------------------
+	iPhone SE / mini and narrower. Gallery + press grids collapse
+	to single-column so each cell gets real size. */
+@media (max-width: 420px) {
+	.sheet__grid {
+		grid-template-columns: 1fr;
+	}
+	.press__grid {
+		grid-template-columns: 1fr;
 	}
 }
 
