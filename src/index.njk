@@ -1,31 +1,277 @@
 ---
-# ============================================================
-#  PAGE FRONT MATTER  —  src/index.njk  (Home Page)
-# ============================================================
-#
-#  This YAML block between the --- markers is called "front matter."
-#  It sets variables that the layout (base.njk) and partials use.
-#
-#  REQUIRED:
-#    layout    →  Which layout file to wrap this page in.
-#                 Eleventy looks in src/_includes/ for this file.
-#
-#  OPTIONAL (override defaults from base.njk):
-#    title       →  Page title for <title> and meta tags
-#    description →  Meta description for SEO
-#    bodyClass   →  CSS classes on <body>
-#    mainClass   →  CSS classes on <main>
-#
-#  Everything below the second --- is the page content.
-#  It gets injected into {{ content | safe }} in base.njk.
-# ============================================================
 layout: base.njk
-mainClass: px-3 text-center
+bodyClass: rd-home
 ---
 
-<h1 class="display-1">{{ site.name }}</h1>
-<p class="lead mb-4">{{ site.description }}</p>
-<p class="lead d-flex justify-content-center flex-wrap gap-2">
-	<a href="/about/" class="btn btn-lg btn-success fw-bold">Learn More</a>
-	<a href="/contact/" class="btn btn-lg btn-outline-success fw-bold">Get in Touch</a>
-</p>
+{# ============================================================
+	HOME PAGE  —  src/index.njk  (Mixtape redesign)
+	============================================================
+
+	One-pager. Nine vertically-stacked sections:
+	  1. tape-header         (include — src/_includes/tape-header.njk)
+	  2. Hero (J-Card)       — inline below
+	  3. Tracks              (include — src/_includes/tracks.njk)
+	  4. Liner Notes         — inline
+	  5. Contact Sheet       — inline (PhotoSwipe gallery)
+	  6. Shop                — inline
+	  7. Press               — inline
+	  8. Credits Reel        (include — src/_includes/credits-reel.njk)
+	  9. Footer              — rendered by base.njk
+
+	Data sources:
+	  nav.js, tracks.js, press.js, credits.js, shop.js, copy.js,
+	  contactSheet.js — all under src/_data/
+	============================================================ #}
+
+<span id="top" aria-hidden="true"></span>
+
+{# Visually-hidden page title for assistive tech + search engines.
+	The visible tape-header wordmark is a brand mark that appears on
+	every page, so it's not semantically the homepage's h1. This
+	dedicated h1 gives crawlers a clear page-level heading. #}
+<h1 class="sr-only">{{ site.name }} — {{ site.description }}</h1>
+
+{# ============================================================
+	1.  TAPE HEADER
+	============================================================ #}
+{% include "tape-header.njk" %}
+
+
+{# ============================================================
+	2.  HERO — J-CARD
+	--------------------------------------------------------------
+	Left column: film poster with paper backing + masking-tape
+	accent + "SLEEVE ART · 3F" stamp.
+	Right column: BigLabel (mixtape title on yellow label) →
+	CassettePlayer (Vimeo iframe in a plastic housing) →
+	Tagline (paper quote card).
+
+	The Vimeo iframe starts at the first track (Side A, Track 01 —
+	the main film). reservedekk-player.js mutates `data-vimeo-id`
+	on .hero-player when a track row is clicked.
+	============================================================ #}
+{% set heroTrack = tracks[0] %}
+
+<section class="hero" id="hero">
+	<div class="hero__grid">
+
+		{# --- Poster --- #}
+		<div class="hero__poster jcard-poster">
+			<div class="jcard-poster__backing" aria-hidden="true">
+				<div class="jcard-poster__backing-inner"></div>
+			</div>
+			<div class="jcard-poster__tape" aria-hidden="true"></div>
+			<img class="jcard-poster__img"
+				src="/assets/img/reservedekk-poster.jpg"
+				alt="Reservedekk — filmplakat"
+				width="1000" height="1500">
+			<div class="jcard-poster__stamp" aria-hidden="true">SLEEVE ART · 3F</div>
+		</div>
+
+		{# --- Right column: cassette player + tagline ---
+			(The big cassette label block was removed so the right
+			 column aligns top-to-top with the poster. The small
+			 "medietilsynsnummer" price sticker now floats over the
+			 cassette-player's top-right corner.) #}
+		<div class="hero__stack">
+
+			{# -- Cassette player (Vimeo iframe housing) -- #}
+			<div class="cassette-player" id="cassette-player">
+
+				{# Floating price-sticker (was on big-label, now lives here) #}
+				<div class="cassette-player__price" aria-hidden="true">
+					<div class="cassette-player__price-sm">MEDIETILS.</div>
+					<div class="cassette-player__price-lg">178390</div>
+				</div>
+
+				<div class="cassette-player__window">
+					<span class="cassette-player__trk" data-cassette-trk>TRK {{ heroTrack.trk }} · SIDE {{ heroTrack.side }}</span>
+					<span class="cassette-player__title" data-cassette-title>{{ heroTrack.title | upper }}</span>
+					<span class="cassette-player__rt" data-cassette-rt>{{ heroTrack.runtime }}</span>
+				</div>
+				<div class="cassette-player__screen" id="hero-player-wrap">
+					<iframe id="hero-player"
+						src="https://player.vimeo.com/video/{{ heroTrack.vimeoId }}?title=0&byline=0&portrait=0&color=d9c179"
+						title="Reservedekk — {{ heroTrack.title }}"
+						allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+						data-vimeo-id="{{ heroTrack.vimeoId }}"></iframe>
+				</div>
+			</div>
+
+			{# -- Tagline card -- #}
+			<div class="tagline">
+				<div class="tagline__tape" aria-hidden="true"></div>
+				<div class="tagline__overline">{{ copy.tagline.overline }}</div>
+				<p class="tagline__quote">{{ copy.tagline.quote }}</p>
+				<p class="tagline__body">{{ copy.tagline.body }}</p>
+			</div>
+
+		</div>
+	</div>
+</section>
+
+
+{# ============================================================
+	3.  TRACKS  (Side A / Side B)
+	============================================================ #}
+{% include "tracks.njk" %}
+
+
+{# ============================================================
+	4.  LINER NOTES  (Synopsis)
+	--------------------------------------------------------------
+	Notebook-styled card: ruled-line background, red margin line,
+	big handwritten title on the left, typed prose on the right.
+	============================================================ #}
+<section class="liner" id="notater">
+
+	<header class="section-head">
+		<span class="section-head__label">HEFTE</span>
+		<h2 class="section-head__title">Notater</h2>
+		<span class="section-head__rtl">— les meg før du spiller —</span>
+	</header>
+
+	<article class="liner__card">
+
+		<span class="liner__margin" aria-hidden="true"></span>
+
+		<div class="liner__heading">
+			<div class="liner__overline">SYNOPSIS</div>
+			<h3 class="liner__title">
+				{{ copy.synopsis.heading.before }}<br>
+				<span class="liner__title-accent">{{ copy.synopsis.heading.accent }}</span>,<br>
+				{{ copy.synopsis.heading.after }}
+			</h3>
+			<div class="liner__subheading">
+				{% for line in copy.synopsis.subheading -%}
+					{{ line }}{% if not loop.last %}<br>{% endif %}
+				{%- endfor %}
+			</div>
+		</div>
+
+		<div class="liner__body">
+			{% for p in copy.synopsis.paragraphs %}
+				<p class="liner__para">{{ p }}</p>
+			{% endfor %}
+			<p class="liner__footnote">{{ copy.synopsis.footnote }}</p>
+		</div>
+
+	</article>
+
+</section>
+
+
+{# ============================================================
+	5.  CONTACT SHEET  (3x3 film-still grid with PhotoSwipe)
+	--------------------------------------------------------------
+	Data: src/_data/contactSheet.js (9 frames with real pixel
+	dimensions). Wrapped in a .pswp-gallery so dfault.js's
+	PhotoSwipeLightbox picks it up automatically.
+	============================================================ #}
+<section class="sheet" id="galleri">
+
+	<header class="section-head">
+		<span class="section-head__label">FOTO</span>
+		<h2 class="section-head__title">Galleri</h2>
+		<span class="section-head__rtl">12 bilder fra produksjonen</span>
+	</header>
+
+	<div class="sheet__card">
+		<div class="sheet__sprocket" aria-hidden="true"></div>
+
+		<div class="sheet__grid pswp-gallery" id="contact-sheet">
+			{% for s in contactSheet %}
+				<a class="sheet__frame"
+					href="{{ s.src }}"
+					data-pswp-width="{{ s.width }}"
+					data-pswp-height="{{ s.height }}"
+					aria-label="Fullskjerm: {{ s.caption }}">
+					<span class="sheet__tick" aria-hidden="true">▶ {{ loop.index }}</span>
+					<img src="{{ s.src }}" alt="{{ s.caption }}" loading="lazy">
+					<span class="sheet__caption">{{ s.caption }}</span>
+				</a>
+			{% endfor %}
+		</div>
+
+		<div class="sheet__sprocket" aria-hidden="true"></div>
+	</div>
+
+</section>
+
+
+{# ============================================================
+	6.  SHOP  (Product cards — DVD / Blu-ray)
+	--------------------------------------------------------------
+	Data: src/_data/shop.js. Each card links to 3fvideo.no.
+	============================================================ #}
+<section class="shop" id="utgivelser">
+
+	<header class="section-head">
+		<span class="section-head__label">BUTIKK</span>
+		<h2 class="section-head__title">Utgivelser</h2>
+		<span class="section-head__rtl">fysisk utgivelse · 3fvideo.no</span>
+	</header>
+
+	<div class="shop__grid">
+		{% for p in shop %}
+			<a class="shop__card" href="{{ p.url }}" target="_blank" rel="noopener noreferrer">
+
+				<div class="shop__sleeve" aria-hidden="true">
+					<div class="shop__sleeve-art" style="background-image:url('{{ p.coverImg }}');"></div>
+				</div>
+
+				<div class="shop__meta">
+					<div class="shop__overline">3F VIDEO · {{ p.format }} · {{ p.bars }}</div>
+					<h4 class="shop__title">{{ site.name }}</h4>
+					<div class="shop__sub">{{ p.sub }}</div>
+					<ul class="shop__specs">
+						<li>— 21 min hovedfilm</li>
+						<li>— Ekstramateriale</li>
+						<li>— Medietilsynsnr. 178390</li>
+					</ul>
+					<div class="shop__cta">
+						<span class="shop__cta-note">3fvideo.no →</span>
+						<span class="shop__cta-btn">KJØP »</span>
+					</div>
+				</div>
+
+			</a>
+		{% endfor %}
+	</div>
+
+</section>
+
+
+{# ============================================================
+	7.  PRESS  (Clippings — external link grid + IMDb quote)
+	--------------------------------------------------------------
+	Data: src/_data/press.js + copy.imdbQuote.
+	============================================================ #}
+<section class="press">
+
+	<header class="section-head">
+		<span class="section-head__label">PRESSE</span>
+		<h2 class="section-head__title">Utklipp</h2>
+		<span class="section-head__rtl">eksterne kilder</span>
+	</header>
+
+	<div class="press__grid">
+		{% for p in press %}
+			<a class="press__card" href="{{ p.url }}" target="_blank" rel="noopener noreferrer">
+				<span class="press__acronym">{{ p.acronym }}</span>
+				<span class="press__body">
+					<span class="press__name">{{ p.name }}</span>
+					<span class="press__sub">{{ p.sub }}</span>
+				</span>
+			</a>
+		{% endfor %}
+	</div>
+
+
+</section>
+
+
+{# ============================================================
+	8.  CREDITS REEL
+	============================================================ #}
+{% include "credits-reel.njk" %}

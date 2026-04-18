@@ -1,558 +1,1868 @@
 /*
-	Eleventy + Bootstrap 5 Boilerplate
-	Author:			Daniel Dahl
-	Author URI:		http://danieldahl.com/
-	License:		WTFPL
-	License URI:	http://www.wtfpl.net/txt/copying/
+	Reservedekk.no — Mixtape Redesign
+	Author:       Daniel Dahl
+	Author URI:   https://danieldahl.com/
+	License:      WTFPL
+	License URI:  http://www.wtfpl.net/txt/copying/
 
-	FONTS:
-	By default this boilerplate uses system fonts. To use custom fonts:
-	1. Set googleFontsUrl in site.json (e.g. Google Fonts URL)
-	2. Update the font-family declarations below
-*/
+	Design reference:
+	  design_handoff_mixtape/reference/variants/mixtape.jsx
+	  design_handoff_mixtape/README.md
 
-/*--------------------------------------------------------------
->>> TABLE OF CONTENTS:
-----------------------------------------------------------------
-	1.0 Body
-		1.1 Typography
-		1.2 Links
-		1.3 Scrollbar and selection
-	2.0 Layout
-		2.1 Container
-		2.2 Utility classes
-	3.0 Header
-		3.1 Navbar brand
-		3.2 Navbar depth
-		3.3 Navbar bg-warning overrides
-		3.4 Offcanvas toggle
-		3.5 Dropdown
-	4.0 Navigation
-		4.1 Offcanvas menu
-		4.2 Offcanvas menu links
-		4.3 Offcanvas sections and dividers
-		4.4 Theme switcher
-	5.0 Content
-		5.1 Display headings
-		5.2 Anchor scroll offset
-	6.0 Accessibility
-		6.1 High-contrast: dark
-		6.2 High-contrast: light
-		6.3 High-contrast: custom
-		6.4 High-contrast shared fixes
-		6.5 Cookie notice
-	7.0 Atmosphere
-		7.1 Film grain overlay
-		7.2 Page entry animations
-		7.3 Reduced motion
+	Architecture note:
+	  This is a single vanilla-CSS file — no framework, no @import,
+	  no bundler. The Eleventy build just passthrough-copies it to
+	  /assets/css/style.css and adds a cache-bust query string.
+	  Section order below mirrors the visual order on the page.
+
+	TABLE OF CONTENTS
+	  1.0  Tokens         — design palette + type scale as :root vars
+	  2.0  Reset / base   — box-sizing, body, defaults
+	  3.0  Tape-header    — top nav bar (cassette icon + links)
+	  4.0  Hero (J-Card)  — poster, label, cassette player, tagline
+	  5.0  Tracks         — Side A / Side B listing cards
+	  6.0  Liner notes    — notebook-style synopsis
+	  7.0  Contact sheet  — 3x3 film-still grid + sprocket holes
+	  8.0  Shop           — DVD / Blu-ray product cards
+	  9.0  Press          — four-column link grid + IMDb quote
+	  10.0 Credits reel   — scrolling credits animation
+	  11.0 Footer         — tape-footer strip
+	  12.0 Cookie toast   — first-visit notice
+	  13.0 Section head   — shared section header (used in 5–10)
+	  14.0 Page width     — outer container + background effects
 --------------------------------------------------------------*/
 
 /*--------------------------------------------------------------
-1.0		Body
+	1.0 TOKENS
+	--------------------------------------------------------------
+	The TAPE palette from the design handoff, verbatim.
+	Change once, change everywhere.
 --------------------------------------------------------------*/
+:root {
+	/* Colors — paper / label stock (cream tones) */
+	--paper: #e8dcb8;
+	--paper-dark: #c9b985;
+	--paper-fox: #b89d5f;
+
+	/* Colors — ink (dark text on paper) */
+	--ink: #1a1612;
+	--ink-dim: #5c4a33;
+
+	/* Colors — cassette plastic (darkest surfaces) */
+	--plastic: #0d0c0a;
+	--plastic-mid: #1f1d19;
+	--plastic-hi: #3a342b;
+
+	/* Colors — accent (label yellow, muted blood red) */
+	--label: #d9c179;
+	--label-deep: #a08140;
+	--blood: #8b1a0e;
+
+	--bg: #1a1612;
+
+	/* Translucent helpers (rgba shortcuts) */
+	--paper-fox-50: rgba(184, 157, 95, 0.5);
+	--paper-fox-40: rgba(184, 157, 95, 0.4);
+	--paper-fox-25: rgba(184, 157, 95, 0.25);
+	--paper-fox-18: rgba(184, 157, 95, 0.18);
+	--label-70: rgba(217, 193, 121, 0.7);
+	--label-40: rgba(217, 193, 121, 0.4);
+	--label-25: rgba(217, 193, 121, 0.25);
+	--label-20: rgba(217, 193, 121, 0.2);
+	--label-15: rgba(217, 193, 121, 0.15);
+	--blood-40: rgba(139, 26, 14, 0.4);
+	--label-deep-30: rgba(160, 129, 64, 0.3);
+
+	/* Semantic text color — low-contrast text ON paper-cream cards.
+	   `paper-fox` (#b89d5f) was used for these but clocks 1.91:1 on
+	   paper — fails WCAG AA by a wide margin. `ink-dim` (#5c4a33)
+	   hits 6.19:1 and reads as the same "muted brown" to the eye.
+	   `paper-fox` remains for decorative borders, foxing, stamps. */
+	--ink-muted: var(--ink-dim);
+
+	/* Typography stacks — three Google Fonts loaded in head-assets.njk.
+	   Permanent Marker covers the handwritten voice at DISPLAY sizes
+	   (≥ 20 px). Small handwritten-feel text uses Special Elite italic
+	   because PM rasterizes roughly below 18 px. */
+	--font-structural: "Rubik Mono One", "Courier New", monospace;
+	--font-handwritten: "Permanent Marker", cursive;
+	--font-typewriter: "Special Elite", "Courier New", monospace;
+	--font-mono: "Courier New", ui-monospace, monospace;
+
+	/* ---- Type scale (tokens) ------------------------------------
+	   Use these named steps in component rules instead of raw px.
+	   Body bumped from 14 → 16 px (Butterick: web body 15–25 px).
+	   Display sizes scale via clamp() so they shrink gracefully on
+	   narrow viewports. */
+	--fs-2xs: 11px; /* tiny labels (stamps, version, footer inlay) */
+	--fs-xs: 13px; /* captions, minor annotations */
+	--fs-sm: 15px; /* secondary prose, muted supporting text */
+	--fs-base: 16px; /* body default */
+	--fs-md: 18px; /* lead paragraphs, tagline quote */
+	--fs-lg: 22px; /* subtitles, section label pill */
+	--fs-xl: clamp(28px, 3vw, 32px); /* section H2 */
+	--fs-2xl: clamp(30px, 3.4vw, 36px); /* smaller displays (shop title, press acronym) */
+	--fs-3xl: clamp(40px, 5.2vw, 52px); /* liner notes headline */
+	--fs-4xl: clamp(56px, 7vw, 80px); /* reserved for future splash */
+
+	/* Legacy aliases kept while we walk the codebase (remove once
+	   all rules use the token scale — tracked in plan Phase 2.1). */
+	--fs-title-big: var(--fs-3xl);
+	--fs-section-h2: var(--fs-xl);
+	--fs-track-title: var(--fs-lg);
+	--fs-body: var(--fs-base);
+	--fs-tagline: var(--fs-md);
+	--fs-label-pill: 12px; /* tight caps on Rubik Mono One read cleanly ≥ 12 */
+	--fs-footer: var(--fs-2xs);
+
+	/* Letterspacing scale for all-caps + small-caps. Butterick:
+	   5–12 % extra on caps. 8 % suits tight labels; 18 % for ambient
+	   manufacturer-label feel. */
+	--tracking-caps-tight: 0.08em;
+	--tracking-caps-wide: 0.18em;
+
+	/* ---- Spacing scale (tokens) --------------------------------
+	   4-px base, Tailwind-style. Component rules snap padding /
+	   margin / gap to one of these steps. Anything off-scale
+	   carries an inline comment explaining why. */
+	--space-1: 4px;
+	--space-2: 8px;
+	--space-3: 12px;
+	--space-4: 16px;
+	--space-5: 20px;
+	--space-6: 24px;
+	--space-7: 32px;
+	--space-8: 40px;
+	--space-9: 48px;
+	--space-10: 64px;
+	--space-11: 96px;
+
+	/* Section-level block paddings — stay as named aliases so
+	   responsive media queries can override them in one place. */
+	--section-pad-y: var(--space-9); /* 48 */
+	--section-pad-x: var(--space-8); /* 40 */
+
+	/* Shadows */
+	--shadow-card: 0 10px 24px rgba(0, 0, 0, 0.4);
+	--shadow-card-hover: 0 12px 28px rgba(0, 0, 0, 0.5);
+	--shadow-plastic-inset: inset 0 1px 0 rgba(58, 52, 43, 0.8), inset 0 -2px 0 rgba(0, 0, 0, 0.8);
+
+	/* Paper borders */
+	--border-paper: 1px solid var(--paper-fox-50);
+	--border-dashed: 1px dashed var(--paper-fox-50);
+}
+
+/*--------------------------------------------------------------
+	2.0 RESET / BASE
+--------------------------------------------------------------*/
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	scroll-behavior: smooth;
+}
+html,
+body {
+	margin: 0;
+	padding: 0;
+	min-height: 100%;
+}
 
 body {
-	padding-top: 3rem;
+	background: var(--bg);
+	color: var(--paper);
+	font-family: var(--font-typewriter);
+	font-size: var(--fs-body);
+	line-height: 1.55;
+	overflow-x: hidden;
+	position: relative;
+
+	/* Font-rendering hints — sharper Google Fonts on dark backgrounds,
+	   especially the heavy weights (Permanent Marker, Rubik Mono One).
+	   `antialiased` on WebKit gives a thinner, crisper stroke; `grayscale`
+	   on mac Firefox matches. `optimizeLegibility` enables kerning + ligatures. */
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	text-rendering: optimizeLegibility;
+	font-feature-settings:
+		"kern" 1,
+		"liga" 1;
 }
 
-:root {
-	--dfault-hcd-color: #ddd;
-	--dfault-hcl-color: #ddd;
-	--dfault-hcc-color: #ff6600;
-}
-
-/*--------------------------------------------------------------
-1.1		Typography
---------------------------------------------------------------*/
-
-body,
-p {
-	font-family:
-		system-ui,
-		-apple-system,
-		"Segoe UI",
-		Roboto,
-		"Helvetica Neue",
-		Arial,
-		sans-serif;
-	font-weight: 400;
-}
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-	font-family:
-		system-ui,
-		-apple-system,
-		"Segoe UI",
-		Roboto,
-		"Helvetica Neue",
-		Arial,
-		sans-serif;
-	font-weight: 700;
-}
-
-/*--------------------------------------------------------------
-1.2		Links
---------------------------------------------------------------*/
-
-a {
-	transition: color 0.15s ease-in-out;
-}
-a:hover {
-	color: var(--bs-emphasis-color);
-}
-
-p a,
-footer a {
-	text-decoration: none;
-}
-
-p a:not(.btn):hover,
-p a:not(.btn):active,
-footer a:not(.btn):hover,
-footer a:not(.btn):active {
-	text-decoration: underline;
-}
-
-/*--------------------------------------------------------------
-1.3		Scrollbar and selection
---------------------------------------------------------------*/
-
-@media only screen and (min-width: 768px) {
-	::-webkit-scrollbar {
-		width: 10px;
-	}
-	::-webkit-scrollbar-track {
-		background: var(--bs-tertiary-bg);
-	}
-	::-webkit-scrollbar-thumb {
-		background: rgba(var(--bs-primary-rgb), 0.3);
-	}
-	::-webkit-scrollbar-thumb:hover {
-		background: rgba(var(--bs-primary-rgb), 0.8);
-	}
-
-	::selection {
-		background: rgba(var(--bs-primary-rgb), 0.3);
-		color: var(--bs-emphasis-color);
-	}
-}
-
-/*--------------------------------------------------------------
-2.0		Layout
---------------------------------------------------------------*/
-
-/*--------------------------------------------------------------
-2.1		Container
---------------------------------------------------------------*/
-
-.cover-container .container {
-	max-width: 60rem;
-}
-
-/*--------------------------------------------------------------
-2.2		Utility classes
---------------------------------------------------------------*/
-
-.dd-embossed {
-	background-color: rgba(0, 0, 0, 0.2);
-	border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-	border-top: 1px solid rgba(0, 0, 0, 0.4);
-	border-left: 1px solid rgba(0, 0, 0, 0.4);
-	border-right: 1px solid rgba(255, 255, 255, 0.1);
-	box-shadow:
-		inset 0px 2px 50px rgba(0, 0, 0, 0.8),
-		inset 0px 0px 30px 1px rgba(0, 0, 0, 0.5);
-	border-radius: 8px;
-	padding: 3rem;
-	padding-bottom: 3.5rem;
-}
-
-.tab-content.dd-embossed {
-	border-top: none;
-	border-radius: 0 0 8px 8px;
-}
-
-.dd-boxed {
-	margin-left: auto;
-	margin-right: auto;
-	margin-top: 30px;
-	margin-bottom: 50px;
-	padding: 0;
-	box-shadow:
-		0 3px 10px rgba(0, 0, 0, 0.23),
-		0 3px 10px rgba(0, 0, 0, 0.16);
-	border-radius: 5px;
-	overflow: hidden;
-}
-
-@media only screen and (max-width: 767px) {
-	.dd-embossed {
-		padding: 1rem;
-	}
-}
-
-/*--------------------------------------------------------------
-3.0		Header
---------------------------------------------------------------*/
-
-/*--------------------------------------------------------------
-3.1		Navbar brand
---------------------------------------------------------------*/
-
-.navbar-brand {
-	font-family:
-		system-ui,
-		-apple-system,
-		"Segoe UI",
-		Roboto,
-		"Helvetica Neue",
-		Arial,
-		sans-serif;
-	font-weight: 700;
-	line-height: 0;
-	padding: 0;
-	margin: 0;
-	font-size: 2rem;
-	letter-spacing: -0.01em;
-}
-
-/*--------------------------------------------------------------
-3.2		Navbar depth
---------------------------------------------------------------*/
-
-.navbar {
-	box-shadow:
-		0 1px 0 rgba(0, 0, 0, 0.4),
-		0 4px 18px rgba(0, 0, 0, 0.35);
-}
-
-/*--------------------------------------------------------------
-3.3		Navbar bg-warning overrides
---------------------------------------------------------------*/
-
-.navbar.bg-warning {
-	--bs-navbar-color: #000;
-	--bs-navbar-hover-color: #fff;
-	--bs-navbar-active-color: #fff;
-	--bs-navbar-brand-color: #000;
-	--bs-navbar-brand-hover-color: #fff;
-	--bs-navbar-toggler-border-color: rgba(0, 0, 0, 0.3);
-}
-
-.navbar .navbar-brand {
-	transition: color 0.15s ease;
-}
-
-.navbar.bg-warning .navbar-toggler-icon {
-	background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%280, 0, 0, 0.75%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
-}
-
-/*--------------------------------------------------------------
-3.4		Offcanvas toggle
---------------------------------------------------------------*/
-
-.navbar-expand-lg #dd-offcanvas-toggle {
-	display: flex !important;
-	align-items: center;
-	justify-content: center;
-	padding: 0.25rem 0.4rem;
-	font-size: 1.5rem;
-	line-height: 1;
-	color: var(--bs-navbar-color);
-	background: transparent;
-	border: none;
-	transition: color 0.15s ease;
-}
-.navbar-expand-lg #dd-offcanvas-toggle:hover {
-	color: var(--bs-navbar-hover-color);
-}
-.navbar-expand-lg #dd-offcanvas-toggle:focus-visible {
-	outline: 2px solid currentColor;
-	outline-offset: 2px;
-	box-shadow: none;
-}
-
-/*--------------------------------------------------------------
-3.5		Dropdown
---------------------------------------------------------------*/
-
-/*
-.dropdown-item.active,
-.dropdown-item:active {
-	background-color: rgba(var(--bs-primary-rgb), 0.85);
-	color: #000;
-}
-*/
-
-@media (hover: none) {
-	.tooltip {
-		display: none !important;
-	}
-}
-
-@media (max-width: 992px) {
-	.dropdown-menu.show {
-		max-height: calc(100vh - 200px) !important;
-		overflow-y: auto !important;
-	}
-}
-
-/*--------------------------------------------------------------
-4.0		Navigation
---------------------------------------------------------------*/
-
-/*--------------------------------------------------------------
-4.1		Offcanvas menu
---------------------------------------------------------------*/
-
-.dd-offcanvas-menu {
-	max-width: 280px;
-	/*	background-color: var(--bs-dark-bg-subtle); */
-	color: var(--bs-body-color);
-	border-right: 1px solid var(--bs-border-color);
-}
-
-.offcanvas-body.dd-offcanvas-nav {
-	padding-left: 0;
-	padding-right: 0;
-}
-
-/*--------------------------------------------------------------
-4.2		Offcanvas menu links
---------------------------------------------------------------*/
-
-.dd-offcanvas-nav .nav-link {
-	color: var(--bs-body-color);
-	padding: 0.6rem 1.25rem;
-	display: flex;
-	align-items: center;
-	gap: 0.5rem;
-}
-.dd-offcanvas-nav .nav-link:hover,
-.dd-offcanvas-nav .nav-link.active {
-	color: rgba(var(--bs-primary-rgb), 1);
-	background-color: rgba(var(--bs-emphasis-color-rgb), 0.075);
-}
-.dd-offcanvas-nav .nav-link.disabled {
-	color: var(--bs-secondary-color);
-	opacity: 0.5;
-	pointer-events: none;
-}
-
-/*--------------------------------------------------------------
-4.3		Offcanvas sections and dividers
---------------------------------------------------------------*/
-
-.dd-offcanvas-nav .dd-offcanvas-section {
-	font-size: 0.7rem;
-	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: 0.08em;
-	color: var(--bs-secondary-color);
-	padding: 1rem 1.25rem 0.25rem;
-}
-.dd-offcanvas-nav .dd-offcanvas-child {
-	padding-left: 2.5rem;
-	font-size: 0.9rem;
-}
-.dd-offcanvas-nav .dd-offcanvas-divider {
-	margin: 0.5rem 1.25rem;
-	border-top: 1px solid var(--bs-border-color);
-}
-
-/*--------------------------------------------------------------
-4.4		Theme switcher
---------------------------------------------------------------*/
-
-.dd-bootswatch-option {
-	width: 100%;
-	font-size: 0.8rem;
-}
-
-button.nav-link.dd-bootswatch-option {
-	padding: 0.5rem 1.25rem;
-}
-
-.dd-theme-half {
-	flex: 1 1 calc(50% - 0.25rem);
-}
-.dd-theme-full {
-	flex: 1 1 100%;
-}
-
-/*--------------------------------------------------------------
-5.0		Content
---------------------------------------------------------------*/
-
-/*--------------------------------------------------------------
-5.1		Display headings
---------------------------------------------------------------*/
-
-/*--------------------------------------------------------------
-5.2		Anchor scroll offset
---------------------------------------------------------------*/
-
-section[id] {
-	scroll-margin-top: 5rem;
-}
-
-/*--------------------------------------------------------------
-6.0		Accessibility
---------------------------------------------------------------*/
-
-/*--------------------------------------------------------------
-6.1		High-contrast: dark
---------------------------------------------------------------*/
-
-.high-contrast-dark * {
-	color: var(--dfault-hcd-color) !important;
-	background-color: #000 !important;
-	border-color: var(--dfault-hcd-color) !important;
-	box-shadow: none !important;
-	text-shadow: none !important;
-	border-radius: 0 !important;
-}
-
-.high-contrast-dark a:hover,
-.high-contrast-dark a:focus,
-.high-contrast-dark button:focus {
-	text-decoration: underline !important;
-}
-.high-contrast-dark a {
-	color: var(--dfault-hcd-color) !important;
-}
-.high-contrast-dark svg * {
-	fill: var(--dfault-hcd-color) !important;
-}
-.high-contrast-dark ::placeholder {
-	color: var(--dfault-hcd-color) !important;
-	opacity: 0.75;
-}
-
-/*--------------------------------------------------------------
-6.2		High-contrast: light
---------------------------------------------------------------*/
-
-.high-contrast-light * {
-	color: #000 !important;
-	background-color: var(--dfault-hcl-color) !important;
-	border-color: #000 !important;
-	box-shadow: none !important;
-	text-shadow: none !important;
-	border-radius: 0 !important;
-}
-
-.high-contrast-light a:hover,
-.high-contrast-light a:focus,
-.high-contrast-light button:focus {
-	text-decoration: underline !important;
-}
-.high-contrast-light a {
-	color: #000 !important;
-}
-.high-contrast-light svg * {
-	fill: #000 !important;
-}
-.high-contrast-light ::placeholder {
-	color: #000 !important;
-	opacity: 0.75;
-}
-
-/*--------------------------------------------------------------
-6.3		High-contrast: custom
---------------------------------------------------------------*/
-
-.high-contrast-custom * {
-	color: var(--dfault-hcc-color) !important;
-	background-color: #111 !important;
-	border-color: var(--dfault-hcc-color) !important;
-	box-shadow: none !important;
-	text-shadow: none !important;
-	border-radius: 0 !important;
-}
-.high-contrast-custom a:hover,
-.high-contrast-custom a:focus,
-.high-contrast-custom button:focus {
-	text-decoration: underline !important;
-}
-.high-contrast-custom a {
-	color: var(--dfault-hcc-color) !important;
-}
-.high-contrast-custom svg * {
-	fill: var(--dfault-hcc-color) !important;
-}
-.high-contrast-custom ::placeholder {
-	color: var(--dfault-hcc-color) !important;
-	opacity: 0.75;
-}
-
-/*--------------------------------------------------------------
-6.4		High-contrast shared fixes
---------------------------------------------------------------*/
-
-.high-contrast-custom .carousel-control-prev,
-.high-contrast-custom .carousel-control-next,
-.high-contrast-custom .carousel-control-next-icon,
-.high-contrast-custom .carousel-control-prev-icon,
-.high-contrast-light .carousel-control-prev,
-.high-contrast-light .carousel-control-next,
-.high-contrast-light .carousel-control-next-icon,
-.high-contrast-light .carousel-control-prev-icon,
-.high-contrast-dark .carousel-control-prev,
-.high-contrast-dark .carousel-control-next,
-.high-contrast-dark .carousel-control-next-icon,
-.high-contrast-dark .carousel-control-prev-icon {
-	background-color: rgb(0 0 0 / 0%) !important;
-}
-
-/*--------------------------------------------------------------
-6.5		Cookie notice
---------------------------------------------------------------*/
-
-#dd-cookie-toast {
-	backdrop-filter: blur(20px);
-	-webkit-backdrop-filter: blur(20px);
-	background: rgba(255, 255, 255, 0.1);
-}
-
-/*--------------------------------------------------------------
-7.0		Atmosphere
---------------------------------------------------------------*/
-
-/*--------------------------------------------------------------
-7.1		Film grain overlay
---------------------------------------------------------------*/
-
+/* Paper / noise texture overlay
+   -----------------------------
+   A fixed grain layer from an inline SVG `feTurbulence` filter.
+   Adds subtle "paper" atmosphere behind everything without loading
+   a raster image. `overlay` blends the noise tonally so it lightens
+   dark ink and darkens bright label/paper — reads as texture, not
+   fog. Kept at opacity 0.06 because heavier grain competes with
+   Permanent Marker strokes on paper cards.
+
+   All content sections have `z-index: 5` already, so they sit
+   above this layer. The noise tile is 180×180 px and seamlessly
+   stitched (`stitchTiles='stitch'`). */
 body::before {
 	content: "";
 	position: fixed;
 	inset: 0;
+	z-index: 0;
 	pointer-events: none;
-	z-index: 1090;
-	opacity: 0.032;
-	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
-	background-size: 200px 200px;
+	opacity: 0.06;
+	mix-blend-mode: overlay;
+	background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+	background-size: 180px 180px;
 }
 
-body.high-contrast-dark::before,
-body.high-contrast-light::before,
-body.high-contrast-custom::before {
-	display: none;
+img,
+svg,
+video,
+iframe {
+	display: block;
+	max-width: 100%;
+}
+img {
+	height: auto;
+}
+
+a {
+	color: var(--paper-dark);
+	text-decoration: none;
+	transition: color 0.2s ease;
+}
+a:hover,
+a:focus-visible {
+	color: var(--label);
+}
+
+button {
+	font: inherit;
+	color: inherit;
+	background: none;
+	border: 0;
+	padding: 0;
+	cursor: pointer;
+}
+
+/* Focus style — visible ring for keyboard users on all interactive things. */
+:focus-visible {
+	outline: 2px solid var(--label);
+	outline-offset: 2px;
+}
+
+/* Visually hidden — removes an element from the visual layout but
+   leaves it readable to assistive tech + crawlable by search engines.
+   Used for the page-level h1 that's covered visually by the
+   tape-header wordmark. */
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* Skip-link — appears on focus only. */
+.skip-link {
+	position: absolute;
+	top: 8px;
+	left: 8px;
+	padding: 8px 12px;
+	background: var(--label);
+	color: var(--ink);
+	font-family: var(--font-structural);
+	font-size: var(--fs-xs);
+	letter-spacing: var(--tracking-caps-tight);
+	text-transform: uppercase;
+	transform: translateY(-200%);
+	transition: transform 0.15s ease;
+	z-index: 9999;
+}
+.skip-link:focus {
+	transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.001ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.001ms !important;
+	}
+	html {
+		scroll-behavior: auto;
+	}
 }
 
 /*--------------------------------------------------------------
-7.2		Page entry animations
+	14.0 PAGE WIDTH / BACKGROUND
+	--------------------------------------------------------------
+	The mixtape design is desktop-first (≥1100px). All sections
+	sit inside a single centered column. A pair of radial gradients
+	on the body approximates the "label glow top / blood glow
+	bottom" effect from the design, without the React-specific
+	SVG fractal noise layer.
+--------------------------------------------------------------*/
+body {
+	background:
+		radial-gradient(80% 60% at 50% 0%, rgba(217, 193, 121, 0.04) 0%, transparent 60%),
+		radial-gradient(60% 50% at 50% 100%, rgba(139, 26, 14, 0.04) 0%, transparent 60%), var(--bg);
+}
+
+main#content {
+	max-width: 1180px;
+	margin: 0 auto;
+}
+
+/* Fallback anchor-offset for the fixed-ish header. */
+section[id] {
+	scroll-margin-top: 80px;
+}
+
+/*--------------------------------------------------------------
+	13.0 SECTION HEAD
+	--------------------------------------------------------------
+	Shared header block used by several sections:
+	  [label pill]  [handwritten title]              [handwritten RTL note]
+	  ─────────────────────────────────────────────────────────
+--------------------------------------------------------------*/
+.section-head {
+	display: flex;
+	align-items: flex-end;
+	gap: 18px;
+	margin-bottom: 22px;
+	padding-bottom: 12px;
+	border-bottom: 1px solid var(--label-25);
+}
+.section-head__label {
+	padding: 6px 14px;
+	background: var(--label);
+	color: var(--ink);
+	font-family: var(--font-structural);
+	font-size: var(--fs-label-pill);
+	letter-spacing: var(--tracking-caps-wide);
+}
+.section-head__title {
+	margin: 0;
+	font-family: var(--font-handwritten);
+	font-size: var(--fs-section-h2);
+	font-weight: 400;
+	color: var(--paper);
+}
+.section-head__rtl {
+	margin-left: auto;
+	/* Typewriter italic (Special Elite) reads as a marginal note typed
+	   in the margin — keeps the mixtape voice without duplicating the
+	   Permanent Marker handwriting used for titles. paper-fox stays
+	   here because the RTL sits on the dark body background (~6.88:1),
+	   not on a paper card. */
+	font-family: var(--font-typewriter);
+	font-style: italic;
+	font-size: var(--fs-sm);
+	letter-spacing: 0.5px;
+	color: var(--paper-fox);
+}
+
+/*--------------------------------------------------------------
+	3.0 TAPE-HEADER
+--------------------------------------------------------------*/
+.tape-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 24px;
+	padding: 24px var(--section-pad-x);
+	border-bottom: 1px solid var(--label-20);
+	position: relative;
+	z-index: 10;
+}
+
+.tape-header__brand {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	color: inherit;
+}
+.tape-header__brand:hover,
+.tape-header__brand:focus-visible {
+	color: inherit;
+}
+
+.tape-header__cassette {
+	flex-shrink: 0;
+}
+
+.tape-header__wordmark {
+	display: flex;
+	flex-direction: column;
+	line-height: 1;
+}
+.tape-header__title {
+	font-family: var(--font-structural);
+	font-size: var(--fs-lg);
+	letter-spacing: var(--tracking-caps-wide);
+	color: var(--label);
+	font-feature-settings:
+		"kern" 1,
+		"liga" 1;
+}
+.tape-header__subtitle {
+	margin-top: 4px;
+	font-family: var(--font-mono);
+	font-size: var(--fs-2xs);
+	letter-spacing: var(--tracking-caps-wide);
+	color: var(--paper-fox);
+}
+
+.tape-header__nav {
+	display: flex;
+	gap: 28px;
+}
+.tape-header__navlink {
+	font-family: var(--font-mono);
+	font-size: var(--fs-xs);
+	letter-spacing: var(--tracking-caps-tight);
+	text-transform: uppercase;
+	color: var(--paper-dark);
+}
+
+/*--------------------------------------------------------------
+	4.0 HERO  (J-CARD)
+	--------------------------------------------------------------
+	Two-column grid: 360 px poster + 1fr right stack (label,
+	cassette player, tagline). Every sub-block lives in its own
+	BEM-ish class tree so the index.njk markup stays readable.
+--------------------------------------------------------------*/
+.hero {
+	padding: 48px var(--section-pad-x) 24px;
+	position: relative;
+	z-index: 5;
+}
+.hero__grid {
+	display: grid;
+	grid-template-columns: 360px 1fr;
+	gap: 36px;
+	align-items: start;
+}
+.hero__stack {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+@media (min-width: 768px) {
+	.hero__stack {
+		margin-top: -35px;
+	}
+}
+
+/* ---- Poster ------------------------------------------------- */
+.jcard-poster {
+	position: relative;
+}
+.jcard-poster__backing {
+	position: absolute;
+	inset: -14px;
+	background: var(--paper);
+	box-shadow:
+		0 20px 40px rgba(0, 0, 0, 0.6),
+		inset 0 0 0 1px var(--paper-fox-40);
+	z-index: 0;
+}
+.jcard-poster__backing-inner {
+	position: absolute;
+	inset: 6px;
+	border: var(--border-dashed);
+}
+.jcard-poster__tape {
+	position: absolute;
+	top: -22px;
+	left: 50%;
+	transform: translateX(-50%) rotate(-2deg);
+	width: 120px;
+	height: 22px;
+	background: var(--label-70);
+	border: 1px solid var(--label-deep-30);
+	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3);
+	z-index: 3;
+}
+.jcard-poster__img {
+	position: relative;
+	z-index: 1;
+	width: 100%;
+	filter: saturate(0.92) contrast(1.05);
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+.jcard-poster__stamp {
+	position: absolute;
+	bottom: -8px;
+	left: -12px;
+	padding: 7px 12px;
+	background: var(--label);
+	color: var(--ink);
+	font-family: var(--font-structural);
+	font-size: var(--fs-2xs);
+	letter-spacing: var(--tracking-caps-tight);
+	border: 1px solid var(--label-deep);
+	transform: rotate(-3deg);
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+	z-index: 4;
+}
+
+/* ---- Cassette player (Vimeo iframe) -------------------------
+	Fake transport controls were removed — Vimeo's own controls
+	do the job. The "medietilsynsnummer" price sticker used to
+	live on the big-label above; it now floats over the player's
+	top-right corner. */
+.cassette-player {
+	position: relative;
+	padding: 12px;
+	background: var(--plastic);
+	border: 1px solid var(--plastic-mid);
+	box-shadow:
+		var(--shadow-plastic-inset),
+		0 12px 24px rgba(0, 0, 0, 0.5);
+	/* When reservedekk-player.js calls scrollIntoView({ block: 'start' })
+	   after a track click, this margin leaves breathing room for the
+	   tape-header above instead of pinning the player flush to the top. */
+	scroll-margin-top: var(--space-6);
+}
+
+.cassette-player__price {
+	position: absolute;
+	top: -12px;
+	right: -14px;
+	z-index: 3;
+	padding: 8px 10px;
+	background: var(--paper);
+	border: 1px solid var(--paper-fox);
+	text-align: center;
+	line-height: 1.2;
+	color: var(--ink);
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+	transform: rotate(8deg);
+}
+.cassette-player__price-sm {
+	font-family: var(--font-mono);
+	font-size: 10px;
+	letter-spacing: var(--tracking-caps-tight);
+}
+.cassette-player__price-lg {
+	font-family: var(--font-structural);
+	font-size: var(--fs-md);
+}
+
+.cassette-player__window {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 10px;
+	padding: 6px 14px;
+	background: var(--label);
+	font-family: var(--font-mono);
+	font-size: var(--fs-xs);
+	letter-spacing: var(--tracking-caps-tight);
+	color: var(--ink);
+}
+
+.cassette-player__screen {
+	/* 16:9 container — matches the native aspect ratio of 4 of the 5
+	   tracks (Barista, Teaser, Testopptak, Ekstra). The main film
+	   Reservedekk is 2.40:1 and letterboxes with thin black bars
+	   top + bottom inside this frame, which reads as cinematic and
+	   intentional. Pillarboxing 16:9 videos in a wider 2.4:1 frame
+	   would feel broken, so 16:9 wins as the default. */
+	position: relative;
+	aspect-ratio: 16 / 9;
+	background: #000;
+	box-shadow:
+		inset 0 0 0 1px var(--plastic-hi),
+		inset 0 0 40px rgba(0, 0, 0, 0.9);
+}
+.cassette-player__screen iframe {
+	/* 1-px inset so the container's inset box-shadow border
+	   (plastic-hi ring) stays visible against the iframe's own
+	   black canvas. Most noticeable when the 2.40:1 main film
+	   letterboxes inside the 16:9 frame — without this inset, the
+	   plastic edge disappears into the Vimeo player's black bars.
+
+	   iframes are replaced elements and don't honor `inset: 1px`
+	   alone for sizing — explicit width/height: calc(100% - 2px)
+	   is needed. */
+	position: absolute;
+	top: 1px;
+	left: 1px;
+	width: calc(100% - 2px);
+	height: calc(100% - 2px);
+	border: 0;
+}
+
+/* ---- Tagline card ------------------------------------------- */
+.tagline {
+	position: relative;
+	padding: 18px 20px;
+	background: var(--paper);
+	color: var(--ink);
+	border: 1px solid rgba(184, 157, 95, 0.6);
+	box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+}
+.tagline__tape {
+	position: absolute;
+	top: -8px;
+	left: 30px;
+	width: 80px;
+	height: 16px;
+	transform: rotate(-3deg);
+	background: var(--label-70);
+	border: 1px solid var(--label-deep-30);
+}
+.tagline__overline {
+	margin-bottom: 8px;
+	font-family: var(--font-mono);
+	font-size: var(--fs-2xs);
+	letter-spacing: var(--tracking-caps-wide);
+	color: var(--ink-muted);
+	text-transform: uppercase;
+}
+.tagline__quote {
+	margin: 0 0 10px 0;
+	max-width: 55ch;
+	font-family: var(--font-typewriter);
+	font-size: var(--fs-tagline);
+	line-height: 1.4;
+	color: var(--ink);
+}
+.tagline__body {
+	margin: 0;
+	max-width: 65ch;
+	font-size: var(--fs-sm);
+	line-height: 1.55;
+	color: var(--ink-dim);
+}
+
+/*--------------------------------------------------------------
+	5.0 TRACKS
+--------------------------------------------------------------*/
+.tracks {
+	padding: var(--section-pad-y) var(--section-pad-x);
+	position: relative;
+	z-index: 5;
+}
+.tracks__grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 28px;
+}
+
+.tracks__side {
+	position: relative;
+	padding: 24px 26px;
+	background: var(--paper);
+	color: var(--ink);
+	border: var(--border-paper);
+	box-shadow: var(--shadow-card);
+}
+
+.tracks__side-badge {
+	position: absolute;
+	top: -14px;
+	right: 20px;
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	background: var(--label);
+	border: 2px solid var(--label-deep);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-family: var(--font-structural);
+	font-size: var(--fs-lg);
+	color: var(--ink);
+	box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+}
+
+.tracks__side-header {
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+	padding-bottom: 12px;
+	margin-bottom: 16px;
+	border-bottom: 2px solid var(--ink);
+}
+.tracks__side-title {
+	margin: 0;
+	font-family: var(--font-handwritten);
+	font-size: var(--fs-xl);
+	font-weight: 400;
+	color: var(--ink);
+}
+.tracks__side-sub {
+	/* Was Permanent Marker 16 px on paper-fox — failed contrast + fuzzy
+	   at that size. Special Elite italic reads as a "typed annotation"
+	   on the label next to the big handwritten "Side A" title. */
+	font-family: var(--font-typewriter);
+	font-style: italic;
+	font-size: var(--fs-sm);
+	color: var(--ink-muted);
+}
+
+/* ---- Track row ---------------------------------------------
+	Text-only layout (thumbnail column was dropped). Grid columns:
+	  [ TRK 01 ] [ title + note ] [ runtime ] */
+.track-row {
+	width: 100%;
+	display: grid;
+	grid-template-columns: 64px 1fr auto;
+	gap: 14px;
+	align-items: center;
+	padding: 12px 0;
+	border-bottom: 1px dashed var(--paper-fox-50);
+	background: transparent;
+	color: inherit;
+	text-align: left;
+	transition:
+		background 0.15s ease,
+		margin 0.15s ease,
+		padding 0.15s ease;
+}
+.track-row:hover,
+.track-row:focus-visible {
+	background: var(--label-15);
+}
+.track-row.is-active {
+	/* Highlight the active row with the label-yellow colour and
+	   let the highlight "break out" 10 px on each side of the card
+	   gutter. Using box-shadow for the breakout (rather than
+	   negative margin + recovery padding) keeps the grid's column
+	   geometry intact — otherwise `width: 100%` + `border-box` +
+	   `margin-right: -10px` silently pulled the runtime column
+	   ~10 px to the left when a track was selected. */
+	background: var(--label-40);
+	box-shadow:
+		-10px 0 0 var(--label-40),
+		10px 0 0 var(--label-40);
+}
+
+.track-row__num {
+	font-family: var(--font-mono);
+	font-size: var(--fs-xs);
+	letter-spacing: var(--tracking-caps-tight);
+	color: var(--ink-muted);
+}
+
+.track-row__meta {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+.track-row__title {
+	font-family: var(--font-handwritten);
+	font-size: var(--fs-track-title);
+	line-height: 1.05;
+	color: var(--ink);
+}
+.track-row__note {
+	/* PM at 14 px was fuzz — SE italic reads as a casual note scribbled
+	   under the track title. Contrast bumped (ink-muted = 6.19:1). */
+	font-family: var(--font-typewriter);
+	font-style: italic;
+	font-size: var(--fs-sm);
+	color: var(--ink-muted);
+}
+
+.track-row__runtime {
+	font-family: var(--font-mono);
+	font-size: var(--fs-sm);
+	letter-spacing: var(--tracking-caps-tight);
+	color: var(--ink);
+}
+.track-row.is-active .track-row__runtime {
+	color: var(--blood);
+}
+
+/*--------------------------------------------------------------
+	6.0 LINER NOTES
+--------------------------------------------------------------*/
+.liner {
+	padding: var(--section-pad-y) var(--section-pad-x);
+	position: relative;
+	z-index: 5;
+}
+.liner__card {
+	position: relative;
+	display: grid;
+	grid-template-columns: 1fr 1.3fr;
+	gap: 40px;
+	padding: 36px 40px;
+	background: var(--paper);
+	color: var(--ink);
+	border: var(--border-paper);
+	box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+
+	/* Ruled-line effect: repeating horizontal stripes */
+	/* Ruled lines tuned to the body baseline: 16 px × 1.55 lh ≈ 24.8 px
+	   per line, so the gradient cycles every 25 px (24 transparent + 1
+	   rule). Lines align roughly under each typed baseline. */
+	background-image: repeating-linear-gradient(rgba(184, 157, 95, 0) 0 24px, var(--paper-fox-18) 24px 25px);
+}
+.liner__margin {
+	position: absolute;
+	left: 72px;
+	top: 0;
+	bottom: 0;
+	width: 1px;
+	background: var(--blood-40);
+}
+
+.liner__overline {
+	margin-bottom: 8px;
+	font-family: var(--font-mono);
+	font-size: var(--fs-2xs);
+	letter-spacing: var(--tracking-caps-wide);
+	color: var(--ink-muted);
+}
+.liner__title {
+	margin: 0;
+	font-family: var(--font-handwritten);
+	font-size: var(--fs-title-big);
+	line-height: 0.95;
+	letter-spacing: -1px;
+	font-weight: 400;
+	color: var(--ink);
+	font-feature-settings:
+		"kern" 1,
+		"liga" 1;
+}
+.liner__title-accent {
+	color: var(--blood);
+}
+
+.liner__subheading {
+	margin-top: 20px;
+	font-family: var(--font-handwritten);
+	font-size: var(--fs-lg);
+	line-height: 1.3;
+	color: var(--ink-muted);
+}
+
+.liner__body {
+	max-width: 65ch;
+	font-family: var(--font-typewriter);
+	font-size: var(--fs-base);
+	line-height: 1.55;
+	color: var(--ink);
+}
+.liner__para {
+	margin: 0 0 14px 0;
+}
+.liner__footnote {
+	margin: 0;
+	padding-top: 14px;
+	border-top: var(--border-dashed);
+	font-size: var(--fs-sm);
+	color: var(--ink-muted);
+}
+
+@media (min-width: 768px) {
+	.liner__heading {
+		padding-left: 3rem;
+	}
+}
+
+/*--------------------------------------------------------------
+	7.0 CONTACT SHEET
+--------------------------------------------------------------*/
+.sheet {
+	padding: var(--section-pad-y) var(--section-pad-x);
+	position: relative;
+	z-index: 5;
+}
+.sheet__card {
+	padding: 24px;
+	background: var(--paper);
+	border: var(--border-paper);
+	box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+	/* Belt-and-suspenders: if anything inside (sprockets, images)
+	   ever pushes wider than the card, clip it here rather than
+	   letting the whole page gain a horizontal scroll. */
+	overflow: hidden;
+}
+/* Sprocket strip — a repeating-linear-gradient paints the "holes"
+   (dark plastic rectangles on paper) in a single element that
+   adapts to any container width. Previous implementation used 30
+   flex-children with a fixed ~532 px minimum width, which forced
+   horizontal scrolling on any viewport under ~576 px. */
+.sheet__sprocket {
+	height: 10px;
+	margin: 0 2px;
+	background-image: repeating-linear-gradient(to right, var(--plastic) 0 10px, transparent 10px 18px);
+}
+
+.sheet__grid {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 12px;
+	margin: 16px 0;
+}
+
+.sheet__frame {
+	position: relative;
+	color: var(--ink);
+	display: block;
+}
+.sheet__frame img {
+	aspect-ratio: 3 / 2;
+	width: 100%;
+	object-fit: cover;
+	border: 1px solid rgba(58, 52, 43, 0.6);
+	filter: sepia(0.25) contrast(1.05) brightness(0.92);
+	transition:
+		filter 0.2s ease,
+		transform 0.2s ease;
+}
+.sheet__frame:hover img,
+.sheet__frame:focus-visible img {
+	filter: sepia(0.15) contrast(1.08) brightness(1);
+	transform: translateY(-2px);
+}
+.sheet__tick {
+	position: absolute;
+	top: 4px;
+	left: 6px;
+	font-family: var(--font-mono);
+	font-size: var(--fs-2xs);
+	color: rgba(217, 193, 121, 0.7);
+	z-index: 2;
+	pointer-events: none;
+}
+.sheet__caption {
+	/* PM at 14 px rasterized roughly — SE italic keeps the casual
+	   "handwritten caption" feel without the fuzz at this size. */
+	display: block;
+	padding: 6px 6px 2px;
+	font-family: var(--font-typewriter);
+	font-style: italic;
+	font-size: var(--fs-sm);
+	color: var(--ink);
+}
+
+/*--------------------------------------------------------------
+	8.0 SHOP
+--------------------------------------------------------------*/
+.shop {
+	padding: var(--section-pad-y) var(--section-pad-x);
+	position: relative;
+	z-index: 5;
+}
+.shop__grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 24px;
+}
+
+.shop__card {
+	position: relative;
+	display: grid;
+	grid-template-columns: 200px 1fr;
+	gap: 22px;
+	padding: 22px;
+	background: var(--paper);
+	color: var(--ink);
+	border: var(--border-paper);
+	box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+	transition:
+		transform 0.2s ease,
+		box-shadow 0.2s ease;
+}
+.shop__card:hover,
+.shop__card:focus-visible {
+	color: var(--ink);
+	transform: translateY(-2px);
+	box-shadow: 0 16px 32px rgba(0, 0, 0, 0.6);
+}
+
+/* The DVD / Blu-ray cover PNGs are transparent (no background
+   artwork behind the front-of-case illustration) and already
+   carry their own BLU-RAY / DVD typography — so .shop__sleeve
+   renders just the cover, no yellow format strip, no stock
+   stamp. The format is still surfaced in .shop__overline
+   ("3F VIDEO · BLU-RAY · C-90") above the title. */
+.shop__sleeve {
+	position: relative;
+	aspect-ratio: 2 / 3;
+}
+.shop__sleeve-art {
+	width: 100%;
+	height: 100%;
+	background-size: contain;
+	background-repeat: no-repeat;
+	background-position: center;
+	filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55));
+}
+
+.shop__meta {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	min-width: 0;
+}
+.shop__overline {
+	margin-bottom: 6px;
+	font-family: var(--font-mono);
+	font-size: var(--fs-2xs);
+	letter-spacing: var(--tracking-caps-wide);
+	color: var(--ink-muted);
+}
+.shop__title {
+	margin: 0;
+	font-family: var(--font-handwritten);
+	font-size: var(--fs-2xl);
+	font-weight: 400;
+	line-height: 1;
+	color: var(--ink);
+}
+.shop__sub {
+	margin-top: 6px;
+	font-size: var(--fs-xs);
+	color: var(--ink-dim);
+}
+.shop__specs {
+	margin: 14px 0 0;
+	padding: 0;
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	font-family: var(--font-typewriter);
+	font-size: var(--fs-xs);
+	color: var(--ink-dim);
+}
+.shop__cta {
+	margin-top: 16px;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 16px;
+	/* Narrow columns can force the "3fvideo.no →" note + "KJØP »"
+	   button onto the same line where the button got clipped at
+	   the right edge. Allow wrapping; gap handles vertical rhythm. */
+	flex-wrap: wrap;
+}
+.shop__cta-note {
+	/* PM at 16 px on paper-fox failed both fuzz + contrast. SE italic
+	   at 15 px on ink-muted gives a "scribbled aside" feel that reads. */
+	font-family: var(--font-typewriter);
+	font-style: italic;
+	font-size: var(--fs-sm);
+	color: var(--ink-muted);
+}
+.shop__cta-btn {
+	padding: 10px 20px;
+	border: 1px solid var(--ink);
+	background: transparent;
+	color: var(--ink);
+	font-family: var(--font-structural);
+	font-size: var(--fs-sm);
+	letter-spacing: var(--tracking-caps-wide);
+	transition:
+		background 0.2s ease,
+		color 0.2s ease;
+}
+.shop__card:hover .shop__cta-btn,
+.shop__card:focus-visible .shop__cta-btn {
+	background: var(--ink);
+	color: var(--paper);
+}
+
+/*--------------------------------------------------------------
+	9.0 PRESS
+--------------------------------------------------------------*/
+.press {
+	padding: var(--section-pad-y) var(--section-pad-x);
+	position: relative;
+	z-index: 5;
+}
+.press__grid {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 14px;
+}
+
+.press__card {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 20px;
+	background: var(--paper);
+	color: var(--ink);
+	border: var(--border-paper);
+	box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+	transition:
+		transform 0.2s ease,
+		box-shadow 0.2s ease;
+}
+.press__card:hover,
+.press__card:focus-visible {
+	color: var(--ink);
+	transform: translateY(-2px);
+	box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5);
+}
+.press__acronym {
+	font-family: var(--font-structural);
+	font-size: var(--fs-2xl);
+	letter-spacing: var(--tracking-caps-tight);
+	color: var(--ink);
+	font-feature-settings:
+		"kern" 1,
+		"liga" 1;
+}
+.press__body {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+.press__name {
+	font-size: var(--fs-base);
+	font-weight: 600;
+	color: var(--ink);
+}
+.press__sub {
+	/* PM at 14 px on paper-fox — fail + fuzz. SE italic on ink-muted. */
+	font-family: var(--font-typewriter);
+	font-style: italic;
+	font-size: var(--fs-sm);
+	color: var(--ink-muted);
+}
+
+/*--------------------------------------------------------------
+	10.0 CREDITS REEL
+--------------------------------------------------------------*/
+.credits {
+	padding: var(--section-pad-y) var(--section-pad-x);
+	position: relative;
+	z-index: 5;
+}
+
+.credits__window {
+	position: relative;
+	height: 420px;
+	overflow: hidden;
+	background: var(--plastic);
+	border: 1px solid var(--plastic-hi);
+	box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.9);
+}
+
+/* The top/bottom fade vignette over the scrolling reel. */
+.credits__window::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(to bottom, var(--plastic) 0%, transparent 15%, transparent 85%, var(--plastic) 100%);
+	pointer-events: none;
+	z-index: 2;
+}
+
+.credits__reel {
+	position: absolute;
+	left: 0;
+	right: 0;
+	text-align: center;
+	color: var(--label);
+}
+
+/* Seamless loop: the reel content is duplicated in credits-reel.njk
+   (two identical .credits__pass blocks). Animating from translateY(0)
+   to translateY(-50%) means the bottom of pass 1 reaches the top of
+   the viewport at exactly the moment the top of pass 2 takes its
+   place — no visible reset. Previous `100% → -100%` left long blank
+   periods at start and end. */
+@media (prefers-reduced-motion: no-preference) {
+	.credits__reel {
+		animation: credits-roll-tape 22s linear infinite;
+	}
+	.credits__window:hover .credits__reel,
+	.credits__window:focus-within .credits__reel {
+		animation-play-state: paused;
+	}
+}
+
+@keyframes credits-roll-tape {
+	from {
+		transform: translateY(0);
+	}
+	to {
+		transform: translateY(-50%);
+	}
+}
+
+.credits__row {
+	padding: 14px 0;
+}
+.credits__role {
+	margin-bottom: 6px;
+	font-family: var(--font-mono);
+	font-size: var(--fs-2xs);
+	letter-spacing: var(--tracking-caps-wide);
+	text-transform: uppercase;
+	color: rgba(217, 193, 121, 0.7);
+}
+.credits__name {
+	font-family: var(--font-handwritten);
+	font-size: var(--fs-lg);
+	letter-spacing: 1px;
+	color: var(--label);
+}
+.credits__name--big {
+	font-family: var(--font-structural);
+	font-size: clamp(32px, 4.5vw, 44px);
+	letter-spacing: var(--tracking-caps-wide);
+	font-feature-settings:
+		"kern" 1,
+		"liga" 1;
+}
+
+/*--------------------------------------------------------------
+	11.0 FOOTER  (tape-footer strip)
+--------------------------------------------------------------*/
+.tape-footer {
+	padding: 20px var(--section-pad-x) 28px;
+	border-top: 1px solid var(--label-25);
+	font-family: var(--font-mono);
+	font-size: var(--fs-footer);
+	letter-spacing: var(--tracking-caps-wide);
+	text-transform: uppercase;
+	color: var(--paper-fox);
+	position: relative;
+	z-index: 5;
+}
+/* Inner wrapper caps the footer at the same max-width as main#content
+   (1180 px). Without this, on wide viewports the `justify-content:
+   space-between` rows drift their items edge-to-edge and the
+   cassette-inlay effect falls apart. */
+.tape-footer__inner {
+	max-width: 1180px;
+	margin: 0 auto;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+.tape-footer__row {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: var(--space-4);
+}
+.tape-footer__site {
+	color: var(--label);
+}
+/*
+.tape-footer__pending {
+	color: var(--paper);
+	font-weight: bold;
+}
+*/
+.tape-footer__pending--disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+.tape-footer__network a {
+	color: var(--paper-dark);
+	display: inline-block;
+}
+.tape-footer__network a:hover,
+.tape-footer__network a:focus-visible {
+	color: var(--label);
+}
+.tape-footer__version {
+	color: var(--ink-dim);
+}
+.tape-footer__legal {
+	color: var(--paper-dark);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.tape-footer__legal:hover,
+.tape-footer__legal:focus-visible {
+	color: var(--label);
+}
+
+/*--------------------------------------------------------------
+	14.5 ERROR PAGES  (403.njk / 404.njk)
+	--------------------------------------------------------------
+	Stand-alone centered card on the dark page. Minimal Bootstrap-
+	era styling replaced with mixtape tokens. Generous horizontal
+	padding so the card doesn't hug the viewport edges on mobile.
+--------------------------------------------------------------*/
+.errorpage {
+	/* Vertical centering inside the main area */
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 70vh;
+	padding: var(--space-8) var(--section-pad-x);
+}
+.errorpage__card {
+	max-width: 60ch;
+	width: 100%;
+	padding: var(--space-8) var(--space-7);
+	background: var(--paper);
+	color: var(--ink);
+	border: var(--border-paper);
+	box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+	text-align: center;
+}
+.errorpage__code {
+	display: block;
+	font-family: var(--font-structural);
+	font-size: clamp(64px, 14vw, 128px);
+	letter-spacing: var(--tracking-caps-tight);
+	line-height: 1;
+	color: var(--blood);
+	margin-bottom: var(--space-4);
+}
+.errorpage__title {
+	margin: 0 0 var(--space-5);
+	font-family: var(--font-handwritten);
+	font-size: var(--fs-2xl);
+	font-weight: 400;
+	color: var(--ink);
+}
+.errorpage__body {
+	margin: 0 0 var(--space-7);
+	max-width: 45ch;
+	margin-left: auto;
+	margin-right: auto;
+	font-family: var(--font-typewriter);
+	font-size: var(--fs-sm);
+	line-height: 1.6;
+	color: var(--ink-dim);
+}
+.errorpage__back {
+	display: inline-block;
+	padding: var(--space-3) var(--space-6);
+	border: 1px solid var(--ink);
+	font-family: var(--font-structural);
+	font-size: var(--fs-sm);
+	letter-spacing: var(--tracking-caps-wide);
+	text-transform: uppercase;
+	color: var(--ink);
+	transition:
+		background 0.15s ease,
+		color 0.15s ease;
+}
+.errorpage__back:hover,
+.errorpage__back:focus-visible {
+	background: var(--ink);
+	color: var(--paper);
+}
+@media (max-width: 540px) {
+	.errorpage {
+		padding: var(--space-6) var(--space-5);
+		min-height: 60vh;
+	}
+	.errorpage__card {
+		padding: var(--space-6) var(--space-5);
+	}
+}
+
+/*--------------------------------------------------------------
+	15.0 LEGAL MODAL  (src/_includes/legal-modal.njk)
+	--------------------------------------------------------------
+	Paper-on-ink satirical legal copy, surfaced as a native
+	<dialog> modal. Opened by [data-open-legal] triggers (footer
+	"Juridisk" link, cookie-toast "vil du vite mer?"). Closed by
+	the × button, Escape key, or backdrop click (handled in
+	base.njk's inline JS).
+
+	We style the <dialog> element itself as a plain background
+	layer and nest the paper .legal article inside it.
+--------------------------------------------------------------*/
+.legal-modal {
+	/* Cancel UA defaults: no border, no padding, no fixed width. */
+	margin: auto;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	max-width: min(860px, 92vw);
+	width: 100%;
+	max-height: 86vh;
+	overflow: visible;
+}
+.legal-modal::backdrop {
+	background: rgba(13, 12, 10, 0.85);
+	backdrop-filter: blur(2px);
+	-webkit-backdrop-filter: blur(2px);
+}
+.legal-modal__close {
+	position: absolute;
+	top: -20px;
+	right: -20px;
+	width: 48px;
+	height: 48px;
+	font-size: 28px;
+	line-height: 1;
+	font-family: var(--font-mono);
+	background: var(--label);
+	color: var(--ink);
+	border: 2px solid var(--label-deep);
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+	z-index: 10;
+	transition:
+		transform 0.15s ease,
+		background 0.15s ease;
+}
+.legal-modal__close:hover,
+.legal-modal__close:focus-visible {
+	background: var(--blood);
+	color: var(--paper);
+	transform: rotate(90deg);
+}
+/* The article sits inside the dialog. Scroll within it when content
+   overflows (tall legal copy). */
+.legal-modal .legal {
+	margin: 0;
+	max-height: 86vh;
+	overflow-y: auto;
+}
+
+/* Shared .legal block — used inside the modal. */
+.legal {
+	padding: 48px var(--section-pad-x) 72px;
+	max-width: 820px;
+	margin: 0 auto;
+	background: var(--paper);
+	color: var(--ink);
+	border: var(--border-paper);
+	box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+	font-family: var(--font-typewriter);
+	font-size: var(--fs-base);
+	line-height: 1.6;
+}
+.legal__head {
+	padding-bottom: 24px;
+	margin-bottom: 32px;
+	border-bottom: 2px solid var(--ink);
+}
+.legal__title {
+	margin: 0 0 14px;
+	font-family: var(--font-handwritten);
+	font-size: clamp(36px, 5vw, 48px);
+	font-weight: 400;
+	line-height: 1;
+	color: var(--ink);
+}
+.legal__toc {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+.legal__toc a {
+	padding: 8px 14px;
+	border: 1px solid var(--ink);
+	color: var(--ink);
+	font-family: var(--font-structural);
+	font-size: var(--fs-xs);
+	letter-spacing: var(--tracking-caps-wide);
+	text-transform: uppercase;
+}
+.legal__toc a:hover,
+.legal__toc a:focus-visible {
+	background: var(--ink);
+	color: var(--paper);
+}
+
+.legal__section {
+	padding-top: 28px;
+	margin-bottom: 48px;
+	border-top: var(--border-dashed);
+}
+.legal__section:first-of-type {
+	border-top: 0;
+	padding-top: 0;
+}
+.legal__section h2 {
+	margin: 0 0 18px;
+	font-family: var(--font-handwritten);
+	font-size: var(--fs-2xl);
+	font-weight: 400;
+	color: var(--ink);
+}
+.legal__section h3 {
+	margin: 28px 0 8px;
+	font-family: var(--font-structural);
+	font-size: var(--fs-xs);
+	letter-spacing: var(--tracking-caps-wide);
+	text-transform: uppercase;
+	color: var(--ink);
+}
+/* Phase 1.5 — cap prose line length at Butterick's 65 ch */
+.legal__section p,
+.legal__section li,
+.legal__lead {
+	max-width: 75ch; /* slightly more for lists with nested content */
+}
+.legal__section a {
+	color: var(--blood);
+}
+.legal__section strong {
+	color: var(--ink);
+}
+.legal__lead {
+	font-size: var(--fs-md);
+	line-height: 1.55;
+	color: var(--ink);
+	margin: 0 0 18px;
+}
+.legal__list {
+	padding-left: 22px;
+}
+.legal__list > li {
+	margin-bottom: 18px;
+}
+.legal__list ul,
+.legal__list ol {
+	padding-left: 22px;
+	margin: 8px 0 0;
+}
+.legal__list ul li {
+	margin-bottom: 6px;
+}
+
+/*--------------------------------------------------------------
+	12.0 COOKIE TOAST
+--------------------------------------------------------------*/
+.cookie-toast {
+	position: fixed;
+	left: 50%;
+	bottom: 20px;
+	transform: translateX(-50%);
+	max-width: 540px;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 12px 16px;
+	background: var(--paper);
+	color: var(--ink);
+	border: 1px solid var(--label-deep);
+	box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+	font-family: var(--font-typewriter);
+	font-size: var(--fs-xs);
+	line-height: 1.5;
+	z-index: 1055;
+}
+/* `display: flex` above beats the default [hidden] { display: none },
+   so the toast wouldn't actually hide when the close button ran
+   `el.hidden = true`. Re-assert display:none for the hidden state. */
+.cookie-toast[hidden] {
+	display: none;
+}
+.cookie-toast__body {
+	margin: 0;
+	flex: 1;
+}
+.cookie-toast__body a {
+	color: var(--blood);
+}
+.cookie-toast__close {
+	flex: 0 0 auto;
+	width: 22px;
+	height: 22px;
+	font-size: 18px;
+	line-height: 1;
+	color: var(--ink);
+	background: transparent;
+	border: 1px solid var(--ink);
+	border-radius: 0;
+}
+.cookie-toast__close:hover,
+.cookie-toast__close:focus-visible {
+	background: var(--ink);
+	color: var(--paper);
+}
+
+/*--------------------------------------------------------------
+	16.0 RESPONSIVE
+	--------------------------------------------------------------
+	Three breakpoints from desktop-first:
+
+	  1180 px — smaller laptops / tablet landscape: tighten padding,
+	            shrink hero poster, keep two-col hero + tracks + gallery.
+	  1024 px — tablet portrait: hero collapses to single column,
+	            tracks card grid collapses to single column, press
+	            grid goes 4→2, credits window shrinks.
+	   768 px — mobile wide: sections stack single-column, section
+	            padding reduced, header hides subtitle, shop cards
+	            compress, gallery 2-col, track-row tightens, section-head
+	            rtl drops to a new line.
+
+	Everything narrower than 768 still works (we cap via clamp() on
+	display sizes) but no specific tuning yet — mobile UX pass is a
+	later iteration tracked in the plan file.
+
+	MOBILE HAMBURGER STUB — the tape-header nav becomes unusable
+	below ~540 px. Offcanvas menu is planned (see
+	src/_includes/offcanvas-menu.njk — currently empty) but not
+	wired in this pass.
 --------------------------------------------------------------*/
 
-@keyframes dd-enter-up {
+/* ---- 1180 px — tighten the desktop layout --------------------- */
+@media (max-width: 1180px) {
+	:root {
+		--section-pad-y: var(--space-7); /* 32 */
+		--section-pad-x: var(--space-7); /* 32 */
+	}
+	.tape-header {
+		padding: var(--space-5) var(--section-pad-x);
+	}
+	.hero {
+		padding: var(--space-8) var(--section-pad-x) var(--space-5);
+	}
+	.hero__grid {
+		grid-template-columns: 300px 1fr;
+		gap: var(--space-7);
+	}
+}
+
+/* ---- 1024 px — hero + tracks collapse to single column -------- */
+@media (max-width: 1024px) {
+	.hero__grid {
+		grid-template-columns: 1fr;
+		gap: var(--space-7);
+	}
+	.jcard-poster {
+		max-width: 420px;
+		margin: 0 auto;
+	}
+	.tracks__grid {
+		grid-template-columns: 1fr;
+		gap: var(--space-8);
+	}
+	.liner__card {
+		grid-template-columns: 1fr 1.15fr;
+		gap: var(--space-7);
+		padding: var(--space-7);
+	}
+	.press__grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+	.credits__window {
+		height: 360px;
+	}
+}
+
+/* ---- 768 px — mobile wide ------------------------------------- */
+@media (max-width: 768px) {
+	:root {
+		--section-pad-y: var(--space-6); /* 24 */
+		--section-pad-x: var(--space-5); /* 20 */
+	}
+
+	/* Page header: hide subtitle, wrap nav under wordmark.
+		The nav turns into a row of small bordered "tape-label" pills
+		that wrap onto multiple lines as needed. Each link gets its
+		own clear tap target (≥ 40 px tall) and a subtle yellow
+		outline so it reads as a pressable chip, not floating text. */
+	.tape-header {
+		padding: var(--space-4) var(--section-pad-x);
+		flex-wrap: wrap;
+		gap: var(--space-3);
+	}
+	.tape-header__subtitle {
+		display: none;
+	}
+	.tape-header__nav {
+		order: 3;
+		flex-basis: 100%;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		justify-content: center;
+	}
+	.tape-header__navlink {
+		padding: var(--space-2) var(--space-4);
+		border: 1px solid var(--label-25);
+		background: rgba(217, 193, 121, 0.04);
+		transition:
+			background 0.15s ease,
+			color 0.15s ease,
+			border-color 0.15s ease;
+	}
+	.tape-header__navlink:hover,
+	.tape-header__navlink:focus-visible {
+		background: var(--label-15);
+		color: var(--label);
+		border-color: var(--label-40);
+	}
+
+	/* Hero: full-bleed poster, no rotated price sticker collision */
+	.hero {
+		padding: var(--space-6) var(--section-pad-x) var(--space-4);
+	}
+	.jcard-poster {
+		max-width: 340px;
+	}
+	.cassette-player__price {
+		top: -14px;
+		right: -10px;
+		transform: rotate(6deg);
+	}
+
+	/* Section-head: drop the right-aligned RTL to a new line */
+	.section-head {
+		flex-wrap: wrap;
+		gap: var(--space-3) var(--space-4);
+	}
+	.section-head__rtl {
+		flex-basis: 100%;
+		margin-left: 0;
+	}
+
+	/* Tracks */
+	.tracks__side {
+		padding: var(--space-5) var(--space-4);
+	}
+	.track-row {
+		grid-template-columns: 52px 1fr auto;
+		gap: var(--space-3);
+	}
+
+	/* Liner notes: stack heading + body, drop the red margin line */
+	.liner__card {
+		grid-template-columns: 1fr;
+		gap: var(--space-5);
+		padding: var(--space-6) var(--space-5);
+	}
+	.liner__margin {
+		display: none;
+	}
+
+	/* Contact sheet: 3-col → 2-col */
+	.sheet__grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+	.sheet__card {
+		padding: var(--space-4);
+	}
+
+	/* Shop cards: stack cover over meta */
+	.shop__grid {
+		grid-template-columns: 1fr;
+		gap: var(--space-4);
+	}
+	.shop__card {
+		grid-template-columns: 130px 1fr;
+		gap: var(--space-4);
+		padding: var(--space-4);
+	}
+
+	/* Press grid: keep 2x2 */
+	.press__grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+	.press__card {
+		padding: var(--space-4);
+	}
+
+	/* Credits window shrinks proportionally */
+	.credits__window {
+		height: 320px;
+	}
+
+	/* Footer: stack the two inlay rows */
+	.tape-footer__row {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--space-2);
+	}
+}
+
+/* ---- 540 px — narrow mobile (phones) --------------------------
+	At this width the 130 px sleeve column is too cramped for the
+	"RESERVEDEKK" Permanent Marker title beside it — the title
+	overflowed its column and got clipped at the viewport edge.
+	Stack sleeve over meta so both get the full card width. */
+@media (max-width: 540px) {
+	.shop__card {
+		grid-template-columns: 1fr;
+		gap: var(--space-4);
+	}
+	.shop__sleeve {
+		max-width: 180px;
+		margin: 0 auto;
+	}
+}
+
+/*--------------------------------------------------------------
+	17.0 POLISH  (Phase 3)
+	--------------------------------------------------------------
+	Motion + interactive accents. All gated on
+	`prefers-reduced-motion: no-preference` so keyboard and motion-
+	sensitive users get a still page.
+--------------------------------------------------------------*/
+
+/* ---- 17.1 Entrance stagger + scroll-triggered reveal ---------
+	Above-the-fold blocks (tape-header, hero poster, cassette-player,
+	tagline) fade + translate up on initial page load, staggered over
+	~900 ms. Below-the-fold sections use the `.rd-reveal` /
+	`.rd-reveal--in` pattern: JS in base.njk observes them with an
+	IntersectionObserver and adds `--in` when they cross into view,
+	so each section feels alive as it scrolls into view.
+
+	Fallback comes first so the @media block wins when motion is
+	allowed (equal-specificity rules — later-in-source wins). */
+
+/* Reduced-motion + no-JS fallback: ensure nothing stays hidden. */
+.rd-reveal {
+	opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	/* On-load stagger — no JS needed */
+	.tape-header,
+	.jcard-poster,
+	.cassette-player,
+	.tagline {
+		animation: rd-enter 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+	}
+	.tape-header {
+		animation-delay: 0ms;
+	}
+	.jcard-poster {
+		animation-delay: 160ms;
+	}
+	.cassette-player {
+		animation-delay: 280ms;
+	}
+	.tagline {
+		animation-delay: 400ms;
+	}
+
+	/* Scroll-triggered reveal — start hidden until JS adds --in */
+	.rd-reveal {
+		opacity: 0;
+		transform: translateY(24px);
+		transition:
+			opacity 0.7s cubic-bezier(0.2, 0.8, 0.3, 1),
+			transform 0.7s cubic-bezier(0.2, 0.8, 0.3, 1);
+		will-change: opacity, transform;
+	}
+	.rd-reveal--in {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes rd-enter {
 	from {
 		opacity: 0;
-		transform: translateY(14px);
+		transform: translateY(16px);
 	}
 	to {
 		opacity: 1;
@@ -560,26 +1870,153 @@ body.high-contrast-custom::before {
 	}
 }
 
-#dd-page .container > main {
-	animation: dd-enter-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-	animation-delay: 0.05s;
+/* ---- 17.2 Track-row hover stripe ------------------------------
+	Blood-red 3 px rail slides in from the left edge when a track is
+	hovered or keyboard-focused. Reinforces "this is interactive"
+	and echoes the cassette-stripe language. The is-active row
+	already has the label-40 background so we skip the stripe
+	there to avoid double-emphasis. */
+.track-row {
+	position: relative;
+}
+.track-row::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	width: 0;
+	background: var(--blood);
+	transition: width 0.18s ease;
+	pointer-events: none;
+}
+.track-row:hover::before,
+.track-row:focus-visible::before {
+	width: 3px;
+}
+.track-row.is-active::before {
+	width: 0;
 }
 
-#dd-page .container > footer {
-	animation: dd-enter-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-	animation-delay: 0.18s;
+/* ---- 17.3 Track-active title underline ------------------------
+	Handwritten-marker highlight under the active track's title.
+	Native text-decoration gives us a tight ink-colored underline
+	that follows the word bounds — much closer to a real sharpie
+	stroke than a pseudo-element block would. */
+.track-row.is-active .track-row__title {
+	text-decoration: underline;
+	text-decoration-color: var(--blood);
+	text-decoration-thickness: 3px;
+	text-underline-offset: 3px;
+	text-decoration-skip-ink: auto;
+}
+
+/* ---- 17.4 Gallery cursor --------------------------------------
+	zoom-in signals "clicking opens a larger view" — the PhotoSwipe
+	lightbox. Universal browser cursor, no custom SVG needed. */
+.sheet__frame {
+	cursor: zoom-in;
+}
+
+/* ---- 17.5 Legal modal entrance --------------------------------
+	Short scale + fade when the dialog opens. Uses `animation` (not
+	`transition`) so it replays cleanly each time .showModal() is
+	called — and so the display: none → block flip doesn't fight
+	the animation. Close is instant, matching native dialog UX. */
+@media (prefers-reduced-motion: no-preference) {
+	.legal-modal[open] {
+		animation: rd-modal-in 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
+	}
+	.legal-modal[open]::backdrop {
+		animation: rd-fade-in 0.18s ease;
+	}
+}
+
+@keyframes rd-modal-in {
+	from {
+		opacity: 0;
+		transform: scale(0.96) translateY(8px);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1) translateY(0);
+	}
+}
+
+@keyframes rd-fade-in {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
 }
 
 /*--------------------------------------------------------------
-7.3		Reduced motion
+	18.0 SCROLLBARS
+	--------------------------------------------------------------
+	Two scopes:
+
+	  · SITE-WIDE — dark cassette-plastic track + label-deep thumb,
+	    so the browser scrollbar reads as part of the cassette shell
+	    rather than a gray OS leftover.
+
+	  · LEGAL MODAL — the internal .legal article has its own scroll
+	    container (max-height: 86vh), and it's on cream paper — so
+	    its scrollbar uses a paper-fox thumb on paper track to blend
+	    in with the card.
+
+	Standards-based `scrollbar-color` + `scrollbar-width` work on
+	Firefox and modern Chrome/Edge. The `::-webkit-scrollbar-*`
+	pseudo-elements are the WebKit/Blink-only way to get finer
+	control, still the only way to round + pad the thumb.
 --------------------------------------------------------------*/
 
-@media (prefers-reduced-motion: reduce) {
-	#dd-page .container > main,
-	#dd-page .container > footer {
-		animation: none;
-	}
-	body::before {
-		display: none;
-	}
+/* Site-wide (applies to the root html scroll). */
+html {
+	scrollbar-color: var(--label-deep) var(--plastic);
+	scrollbar-width: thin;
+}
+::-webkit-scrollbar {
+	width: 12px;
+	height: 12px;
+}
+::-webkit-scrollbar-track {
+	background: var(--plastic);
+	border-left: 1px solid var(--plastic-hi);
+}
+::-webkit-scrollbar-thumb {
+	background: var(--label-deep);
+	border: 3px solid var(--plastic); /* padding around thumb */
+	background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+	background: var(--label);
+	background-clip: padding-box;
+}
+::-webkit-scrollbar-corner {
+	background: var(--plastic);
+}
+
+/* Legal modal scroll container overrides — paper tones, so the
+   internal scrollbar reads as part of the card, not the page. */
+.legal-modal .legal {
+	scrollbar-color: var(--paper-fox) var(--paper-dark);
+	scrollbar-width: thin;
+}
+.legal-modal .legal::-webkit-scrollbar {
+	width: 10px;
+}
+.legal-modal .legal::-webkit-scrollbar-track {
+	background: var(--paper-dark);
+	border: 0;
+}
+.legal-modal .legal::-webkit-scrollbar-thumb {
+	background: var(--ink-dim);
+	border: 2px solid var(--paper-dark);
+	background-clip: padding-box;
+}
+.legal-modal .legal::-webkit-scrollbar-thumb:hover {
+	background: var(--ink);
+	background-clip: padding-box;
 }

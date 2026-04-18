@@ -8,55 +8,48 @@
 		" This is the Eleventy equivalent of PHP config constants.",
 		"",
 		" For example, {{ site.name }} outputs your site name in any .njk file.",
-		" When reusing this boilerplate for a new project, update these",
-		" values and the entire site adapts automatically.",
 		"============================================================"
 	],
 
-	"name": "My Site",
-	"url": "https://example.com",
-	"description": "A short description of your site",
-	"lang": "en",
+	"name": "Reservedekk",
+	"url": "https://reservedekk.no",
+	"description": "Kortfilm av Kenny Wang · MMXI — grisevold, nakenhet og syk sex.",
+	"lang": "nb-NO",
 
+	"_comment_author": "Site author = Daniel Dahl (he built and maintains the site). The film's creators are credited inside the credits-reel.",
 	"author": {
-		"name": "Your Name",
-		"url": "https://yoursite.com"
+		"name": "Daniel Dahl",
+		"url": "https://danieldahl.com"
 	},
 
-	"_comment_seo": "These are used in head-meta.njk for SEO and social sharing cards.",
-	"themeColor": "#212529",
+	"_comment_seo": "Used in head-meta.njk for SEO and social sharing cards. themeColor matches the --bg / --ink token in style.css. Two images: ogImage is the landscape 1200x630 social preview; posterImage is the portrait film poster used in JSON-LD structured data.",
+	"themeColor": "#1a1612",
 	"ogImage": "/assets/img/og-image.jpg",
+	"posterImage": "/assets/img/reservedekk-poster.jpg",
 
 	"_comment_analytics": "Google Analytics measurement ID. Leave empty string to disable.",
-	"gaId": "",
+	"gaId": "G-4RWPK2QKZK",
 
-	"_comment_bootswatch": "Default Bootswatch theme loaded on first visit. Set to 'default' for plain Bootstrap. Set bootswatchSwitcher to false to hide the theme switcher in production.",
-	"defaultBootswatchTheme": "default",
-	"bootswatchSwitcher": false,
-
-	"_comment_fonts": "Google Fonts URL. Leave empty string to use system fonts. Example: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap'",
-	"googleFontsUrl": "",
-
-	"_comment_webmanifest": "PWA web app manifest config — templated into site.webmanifest.njk. Keep in sync with themeColor in style.css.",
+	"_comment_webmanifest": "PWA web app manifest config — templated into site.webmanifest.njk. Keep themeColor / backgroundColor in sync with the --bg token in style.css.",
 	"webmanifest": {
-		"name": "My Site",
-		"shortName": "My Site",
-		"themeColor": "#212529",
-		"backgroundColor": "#000000"
+		"name": "Reservedekk",
+		"shortName": "Reservedekk",
+		"themeColor": "#1a1612",
+		"backgroundColor": "#1a1612"
 	},
 
 	"_comment_footer": [
-		"Footer configuration. The 'pending' link points back to the main hub.",
-		"On the hub itself this link is auto-disabled since it would point to itself.",
-		"On other projects using this boilerplate, it becomes an active link back to the hub."
+		"Footer configuration.",
+		"'links' is Daniel's personal-network loop (dahlskebank / danieldahl / dxd).",
+		"'pendingUrl' points back to the dfault.it hub — on the hub itself this link is auto-disabled since it would point to itself."
 	],
 	"footer": {
-		"version": "v1.0.3",
+		"version": "v5.0.1-mixtape",
 		"pendingLabel": "D-FAULT PENDING",
 		"pendingUrl": "https://dfault.it",
-		"copyrightName": "Your Name",
-		"copyrightUrl": "https://yoursite.com",
-		"startYear": 1984,
+		"copyrightName": "3F Video",
+		"copyrightUrl": "https://3fvideo.no",
+		"startYear": 2014,
 		"links": [
 			{ "label": "Powered by dB", "url": "https://dahlskebank.com", "title": "Dahlske Bank" },
 			{ "label": "Fueled by dD", "url": "https://danieldahl.com", "title": "Daniel Dahl" },

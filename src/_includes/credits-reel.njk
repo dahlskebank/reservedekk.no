@@ -1,0 +1,56 @@
+{# ============================================================
+	CREDITS REEL PARTIAL  —  src/_includes/credits-reel.njk
+	============================================================
+
+	The scrolling credits column inside the "End · Rulletekst"
+	section. Rendered twice inside the same container so the CSS
+	@keyframes animation wraps seamlessly (the bottom of the
+	first copy meets the top of the second, no visible jump).
+
+	Data comes from src/_data/credits.js. Each entry is:
+	  { role: "...", people: ["..."], big?: true }
+
+	Fields:
+	  role    — Small label above the name(s). Empty = blank row.
+	  people  — Array of names shown below the role.
+	  big     — If true, the name is rendered in the big
+	            structural font (Rubik Mono One) instead of the
+	            handwritten Permanent Marker.
+
+	Animation + pause-on-hover live in style.css (section 10.0).
+	@media (prefers-reduced-motion: reduce) kills the motion.
+	============================================================ #}
+
+<section id="rulletekst" class="credits">
+
+	<header class="section-head">
+		<span class="section-head__label">SLUTT</span>
+		<h2 class="section-head__title">Rulletekst</h2>
+		<span class="section-head__rtl">hold musa over for å pause</span>
+	</header>
+
+	<div class="credits__window"
+		tabindex="0"
+		aria-label="Rulletekst — pause med mus eller tastaturfokus">
+		<div class="credits__reel">
+			{# Render the list twice for the wrap-around loop. The
+				second pass is marked aria-hidden so screen readers
+				don't read the credits twice. #}
+			{% for pass in [false, true] %}
+				<div class="credits__pass"{% if pass %} aria-hidden="true"{% endif %}>
+					{% for c in credits %}
+						<div class="credits__row">
+							{% if c.role %}
+								<div class="credits__role">{{ c.role }}</div>
+							{% endif %}
+							{% for person in c.people %}
+								<div class="credits__name{% if c.big %} credits__name--big{% endif %}">{{ person }}</div>
+							{% endfor %}
+						</div>
+					{% endfor %}
+				</div>
+			{% endfor %}
+		</div>
+	</div>
+
+</section>

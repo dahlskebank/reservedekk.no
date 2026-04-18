@@ -78,11 +78,27 @@ AddType image/svg+xml svg svgz
 AddType video/mp4 mp4
 
 # --- Security headers ---
+# Four headers on; CSP intentionally skipped. For a static one-pager
+# with no user-generated content, no forms, no auth, a strict CSP is
+# more maintenance burden than protection (every 3rd-party endpoint
+# has to be allowlisted, and a miss breaks Vimeo/PhotoSwipe/etc.).
+# The headers below do real work for effectively zero ongoing cost.
 <IfModule mod_headers.c>
 	Header set X-Content-Type-Options "nosniff"
 	Header set X-Frame-Options "SAMEORIGIN"
 	Header set Referrer-Policy "strict-origin-when-cross-origin"
 	Header set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+
+	# --- Strict-Transport-Security (HSTS) ---
+	# Tells browsers to only talk HTTPS to this host for the next
+	# year. DO NOT enable until HTTPS is verified green on production
+	# and you've confirmed everything works — if the cert breaks
+	# after HSTS is cached, affected users get stuck on a browser
+	# error page until (a) you fix HTTPS, (b) the max-age expires,
+	# or (c) they manually purge HSTS (normal users won't). Start
+	# with a short max-age like 300 for a day to feel it out, then
+	# bump to 31536000 once confident.
+	# Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
 </IfModule>
 
 # --- Gzip compression ---

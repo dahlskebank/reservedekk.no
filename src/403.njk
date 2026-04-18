@@ -1,26 +1,26 @@
 ---
-# ============================================================
-#  403 PAGE  —  src/403.njk
-# ============================================================
-#
-#  Same permalink trick as 404.njk — we need this at the site
-#  root as 403.html for the .htaccess ErrorDocument directive.
-# ============================================================
 layout: base.njk
-title: 403 Access Forbidden
-mainClass: px-3 text-center
+title: 403 · Ingen tilgang
 permalink: /403.html
 eleventyExcludeFromCollections: true
 ---
 
-<div class="dd-embossed">
-	<h1 class="display-1 text-danger">403</h1>
-	<h2 class="display-3 mb-4">Access Forbidden</h2>
-	<p class="lead text-secondary mb-5">
-		You don’t have permission to access this page.
-		Either you took a wrong turn, or you’re attempting something wildly suspicious.
+{# ============================================================
+	403 PAGE  —  src/403.njk
+	============================================================
+	Same permalink trick as 404.njk — lands at /403.html so the
+	.htaccess `ErrorDocument 403 /403.html` directive finds it.
+	============================================================ #}
 
-		In either case, this area is off-limits.
-	</p>
-	<a href="/" class="btn btn-success">Back to civilization</a>
-</div>
+<section class="errorpage">
+	<div class="errorpage__card">
+		<span class="errorpage__code" aria-hidden="true">403</span>
+		<h1 class="errorpage__title">Ingen tilgang</h1>
+		<p class="errorpage__body">
+			Du har ikke tilgang til denne siden. Enten har du tatt
+			en feil vei, eller så er du i ferd med å prøve noe
+			mistenkelig. Uansett er dette området utenfor rekkevidde.
+		</p>
+		<a class="errorpage__back" href="/">← Tilbake til forsiden</a>
+	</div>
+</section>

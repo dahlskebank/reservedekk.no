@@ -1,0 +1,32 @@
+{# ============================================================
+	TRACK ROW PARTIAL  —  src/_includes/track-row.njk
+	============================================================
+
+	Renders a single track-row button. Included from tracks.njk
+	once per track. Expects the parent scope to define `t` — the
+	track object from src/_data/tracks.js.
+
+	Text-only (no thumbnail): TRK · title/note · runtime. The
+	vumbnail.com thumbnail column was dropped — the two sides
+	are already legibly different by their content.
+
+	data-track-vimeo-id is the JS hook — reservedekk-player.js
+	listens for clicks on elements with this attribute and
+	re-keys the hero iframe to match.
+	============================================================ #}
+
+<button type="button"
+	class="track-row"
+	data-track-vimeo-id="{{ t.vimeoId }}"
+	aria-label="Spill av {{ t.title }} ({{ t.runtime }})">
+
+	<span class="track-row__num">TRK {{ t.trk }}</span>
+
+	<span class="track-row__meta">
+		<span class="track-row__title">{{ t.title }}</span>
+		<span class="track-row__note">— {{ t.note }}</span>
+	</span>
+
+	<span class="track-row__runtime">{{ t.runtime }}</span>
+
+</button>

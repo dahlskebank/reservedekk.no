@@ -28,3 +28,7 @@ _temp/
 
 # Claude Code local settings
 .claude/
+
+# Design reference material — kept locally for reference only,
+# not part of the deployable site.
+design_handoff_mixtape/

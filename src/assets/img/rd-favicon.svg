@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	Reservedekk favicon — mini cassette from tape-header.njk, rotated 45°
+	so its diagonal roughly fills the square favicon canvas.
+
+	Source shape uses viewBox 0 0 50 34 (the header SVG). Here viewBox
+	is 64×64 and the group transform does: translate to canvas center,
+	rotate 45°, translate back by half the source dims (25, 17). The
+	rotated rectangle's diagonal (≈ 60.5) fits inside 64 with a hair
+	of padding.
+
+	The header SVG uses CSS custom properties (plastic, plastic-mid,
+	plastic-hi, label). Standalone SVGs can't read the page's :root
+	vars, so those are inlined as literal hex below.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Reservedekk">
+	<g transform="translate(32 32) rotate(45) translate(-25 -17)">
+		<rect x="0" y="0" width="50" height="34" rx="2" fill="#0d0c0a" stroke="#3a342b" stroke-width="0.5"/>
+		<rect x="6" y="5" width="38" height="14" fill="#d9c179"/>
+		<circle cx="14" cy="12" r="3" fill="#0d0c0a"/>
+		<circle cx="36" cy="12" r="3" fill="#0d0c0a"/>
+		<rect x="8" y="24" width="34" height="6" fill="#1f1d19"/>
+		<circle cx="14" cy="27" r="1" fill="#3a342b"/>
+		<circle cx="36" cy="27" r="1" fill="#3a342b"/>
+	</g>
+</svg>

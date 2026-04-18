@@ -1,31 +1,72 @@
-<footer class="mt-auto py-4 py-lg-5 border-top text-center small" role="contentinfo">
-	<p class="pb-1">
-		<span class="d-block d-sm-inline"><a href="/legal/#privacy-policy">Privacy Policy</a> <i class="bi bi-dot"></i> <a href="/legal/#cookie-policy">Cookie Policy</a></span>
-		<i class="bi bi-dot d-none d-sm-inline"></i>
-		<span class="d-block d-sm-inline"><a href="/legal/#terms-of-service">Terms of Service</a> <i class="bi bi-dot"></i> <a href="/legal/">Legal Notice</a></span>
-	</p>
+{# ============================================================
+	FOOTER PARTIAL  —  src/_includes/footer.njk
+	============================================================
 
-	<p class="mb-0">
-		{# --- "Back to hub" link — disabled when we ARE the hub --- #} {% if site.footer.pendingUrl == site.url %}
-		<a href="{{ site.footer.pendingUrl }}" title="{{ site.footer.pendingLabel }}" class="nav-link disabled"
-			>{{ site.footer.pendingLabel }}</a
-		>
-		{% else %}
-		<a href="{{ site.footer.pendingUrl }}" target="_blank" rel="noopener" title="{{ site.footer.pendingLabel }}" class="fw-bold"
-			>{{ site.footer.pendingLabel }}</a><br>
-		{% endif %} {# --- Copyright line --- #}
-		<span class="d-none d-lg-inline">Copyright</span>
-		<i class="bi bi-c-circle"></i>
-		{{ site.footer.startYear }} <i class="bi bi-activity"></i> {% year %}
-		<i class="bi bi-dot"></i>
-		<a href="{{ site.footer.copyrightUrl }}" title="{{ site.footer.copyrightName }} | {{ site.description }}">{{ site.footer.copyrightName }}</a>
-		<i class="bi bi-dot"></i>
-		{{ site.footer.version }}
-		<br />
+	The tape-footer strip at the bottom of the page.
 
-		{# --- Brand links (loop through the array in site.json) --- The Nunjucks "loop" object gives us: - loop.last = true
-		on the final iteration (so we skip the trailing slash) #} {% for link in site.footer.links %}
-		<a href="{{ link.url }}" target="_blank" rel="noopener" title="{{ link.title }}">{{ link.label }}</a>
-		{%- if not loop.last %} <i class="bi bi-slash"></i> {% endif %} {% endfor %}
-	</p>
+	Two horizontal rows, both Courier-mono + uppercase, tiny text
+	(10 px, letter-spacing 2 px) — the effect is a typed cassette
+	inlay. Row 1 mirrors the mixtape design: copyright · cassette
+	type · media ID · site URL. Row 2 is Daniel's personal site
+	network + the D-FAULT PENDING hub link + build version.
+
+	Privacy / Cookie / Terms links were removed from the footer —
+	the /legal/ page is still reachable via the cookie-toast's
+	"know more?" link at the bottom of base.njk.
+	============================================================ #}
+
+<footer class="tape-footer" role="contentinfo">
+	<div class="tape-footer__inner">
+
+		{# --- Row 1: tape cartridge inlay (mimics a physical cassette) ---
+			C-90 = 45 min per side, total 90 min. Matches the 1h 6m of
+			actual track content (Side A 28:02, Side B 38:12). TYPE I is
+			the normal-bias ferric formulation — the budget-mixtape choice.
+		#}
+		<div class="tape-footer__row tape-footer__row--inlay">
+			<span>3F · MIXTAPE</span>
+			<span>C-90 · TYPE I</span>
+			<span>MT-NR. 178390</span>
+			<span class="tape-footer__site">RESERVEDEKK.NO</span>
+		</div>
+
+		{# --- Row 2: site-wide links (Daniel's network + copyright + build version) --- #}
+		<div class="tape-footer__row tape-footer__row--links">
+
+			{# Copyright line: startYear – current year · author name #}
+			<span>
+				© {{ site.footer.startYear }}–{% year %}
+				<a href="{{ site.footer.copyrightUrl }}"
+					title="{{ site.footer.copyrightName }}">{{ site.footer.copyrightName }}</a>
+			</span>
+
+			{# Personal-network loop: dahlskebank / danieldahl / dxd. --- #}
+			<span class="tape-footer__network">
+
+			{# D-FAULT PENDING link back to the dfault.it hub.
+				Auto-disabled when pendingUrl == site.url (i.e. on the hub itself). #}
+			{% if site.footer.pendingUrl == site.url %}
+				<span class="tape-footer__pending tape-footer__pending--disabled">{{ site.footer.pendingLabel }}</span>
+			{% else %}
+				<a class="tape-footer__pending" href="{{ site.footer.pendingUrl }}"
+					target="_blank" rel="noopener"
+					title="{{ site.footer.pendingLabel }}">{{ site.footer.pendingLabel }}</a> ·
+			{% endif %}
+
+				{% for link in site.footer.links -%}
+					<a href="{{ link.url }}" target="_blank" rel="noopener"
+						title="{{ link.title }}">{{ link.label }}</a>
+					{%- if not loop.last %} · {% endif -%}
+				{%- endfor %}
+			</span>
+
+			<span class="tape-footer__version">{{ site.footer.version }}</span>
+
+			{# Legal modal trigger — opens the site-wide <dialog> in base.njk.
+				href="#" kept so the link is focusable; JS prevents default. #}
+			<a class="tape-footer__legal" href="#" data-open-legal>Juridisk</a>
+
+		</div>
+
+	</div>
 </footer>

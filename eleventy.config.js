@@ -31,10 +31,22 @@ module.exports = function (eleventyConfig) {
 	 *  PASSTHROUGH COPIES
 	 * ----------------------------------------------------------
 	 *  Static assets that Eleventy should copy as-is into _site/
-	 *  without processing.  All static assets live under src/assets/
-	 *  and are served at /assets/ in the built site.
+	 *  without processing.  Assets live under src/assets/ and are
+	 *  served at /assets/ in the built site.
+	 *
+	 *  We copy css/ and js/ folders wholesale, but for img/ we use a
+	 *  glob pattern limited to real image/video files at the TOP
+	 *  LEVEL.  This deliberately SKIPS the src/assets/img/_archive/
+	 *  folder, where we keep retired design assets (old TV graphics,
+	 *  VHS-noise videos) that stay in the repo but must NOT ship to
+	 *  production.  Eleventy's passthrough copy has no native
+	 *  "ignore" option, so the filter lives in the glob itself.
 	 * ---------------------------------------------------------- */
-	eleventyConfig.addPassthroughCopy("src/assets");
+	eleventyConfig.addPassthroughCopy("src/assets/css");
+	eleventyConfig.addPassthroughCopy("src/assets/js");
+	eleventyConfig.addPassthroughCopy({
+		"src/assets/img/*.{jpg,jpeg,png,webp,webm,svg,ico}": "assets/img/",
+	});
 
 	// Copy favicon.ico to the site root  (src/favicon.ico → _site/favicon.ico)
 	eleventyConfig.addPassthroughCopy({ "src/favicon.ico": "favicon.ico" });

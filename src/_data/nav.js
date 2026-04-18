@@ -1,28 +1,24 @@
-// Navigation menu items — used by navbar.njk (and available to footer, offcanvas, etc.)
-// This is a .js data file instead of .json so Eleventy handles save-reload gracefully.
-//
-// Item properties:
-//   label     — display text (required)
-//   url       — link href (required for plain links)
-//   icon      — Bootstrap Icon class, e.g. "bi-folder2-open"
-//   external  — true → opens in new tab with rel="noopener"
-//   disabled  — true → renders greyed out
-//   children  — array of sub-items (makes this a dropdown)
-//
-//   For items with children:
-//   If the parent has a `url`, it shows as a clickable link
-//   in the dropdown ("All Tools") and in the offcanvas menu.
-//   Set `disabled: true` on the parent to grey out that link.
+/*
+	nav.js  —  Tape-header navigation anchors
+	=========================================================
+
+	De fem ankerlenkene i mixtape-headeren (src/_includes/
+	tape-header.njk). Helt vanlige scroll-ankere — nettleseren
+	håndterer hoppet selv; ingen JS-hijack.
+
+	Ankrene må stemme overens med seksjons-ID-ene i
+	index.njk / tracks.njk / credits-reel.njk.
+
+	"Side A" / "Side B" ble fjernet fordi de hoppet til samme
+	viewport (begge sidene står side-by-side i Sporliste-
+	seksjonen). Erstattet med "Sporliste" (hele seksjonen) og
+	"Utgivelser" (kjøp-seksjonen).
+*/
 
 module.exports = [
-	{
-		label: "About",
-		url: "/about/",
-		icon: "bi-info-circle",
-	},
-	{
-		label: "Contact",
-		url: "/contact/",
-		icon: "bi-envelope",
-	},
+	{ label: "Sporliste",  url: "#sporliste"  },
+	{ label: "Notater",    url: "#notater"    },
+	{ label: "Galleri",    url: "#galleri"    },
+	{ label: "Utgivelser", url: "#utgivelser" },
+	{ label: "Rulletekst", url: "#rulletekst" },
 ];

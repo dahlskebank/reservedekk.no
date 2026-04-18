@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	Reservedekk favicon (light) — cassette from tape-header.njk, rotated
+	45°, but with the palette inverted from plastic/label to paper/ink so
+	the icon stays visible against dark browser tab backgrounds.
+
+	Same transform as favicon.svg: translate to canvas center, rotate 45°,
+	translate back by half the source dims (25, 17) so a 50×34 shape lands
+	centered in a 64×64 viewBox.
+
+	Tonal rhythm mirrors the dark version (body = lightest, window bar =
+	mid, screw dots = darkest of the set), just using the paper tones from
+	style.css instead of the plastic tones:
+		paper      #e8dcb8   (was plastic      #0d0c0a)
+		paper-dark #c9b985   (was plastic-mid  #1f1d19)
+		paper-fox  #b89d5f   (was plastic-hi   #3a342b)
+		ink        #1a1612   (was label        #d9c179)
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Reservedekk">
+	<g transform="translate(32 32) rotate(45) translate(-25 -17)">
+		<rect x="0" y="0" width="50" height="34" rx="2" fill="#e8dcb8" stroke="#b89d5f" stroke-width="0.5"/>
+		<rect x="6" y="5" width="38" height="14" fill="#1a1612"/>
+		<circle cx="14" cy="12" r="3" fill="#e8dcb8"/>
+		<circle cx="36" cy="12" r="3" fill="#e8dcb8"/>
+		<rect x="8" y="24" width="34" height="6" fill="#c9b985"/>
+		<circle cx="14" cy="27" r="1" fill="#b89d5f"/>
+		<circle cx="36" cy="27" r="1" fill="#b89d5f"/>
+	</g>
+</svg>

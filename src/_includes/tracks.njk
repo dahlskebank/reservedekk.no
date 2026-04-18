@@ -1,0 +1,60 @@
+{# ============================================================
+	TRACKS PARTIAL  —  src/_includes/tracks.njk
+	============================================================
+
+	Two paper cards side-by-side: Side A (hovedfilm + ekstra)
+	and Side B (promo + rå opptak). Each card renders the
+	tracks from src/_data/tracks.js whose `side` matches.
+
+	Each track row is a <button> with data-track-vimeo-id — the
+	JS (reservedekk-player.js) delegates clicks on these buttons
+	to re-key the hero iframe to the selected video.
+
+	The `for ... if ...` guard filter is used instead of
+	Nunjucks' `selectattr` because the latter didn't split the
+	array reliably in this Eleventy setup — both sides ended up
+	rendering all tracks. Plain conditional loops are portable.
+
+	Anchor note:
+	  The section has id="sporliste" (top-level nav anchor).
+	  Side B no longer has its own id — Side A / Side B land in
+	  the same viewport area anyway.
+	============================================================ #}
+
+<section id="sporliste" class="tracks">
+
+	<header class="section-head">
+		<span class="section-head__label">SPOR A/B</span>
+		<h2 class="section-head__title">Sporliste</h2>
+		<span class="section-head__rtl">Velg spor for å spille</span>
+	</header>
+
+	<div class="tracks__grid">
+
+		{# --- Side A card --- #}
+		<article class="tracks__side">
+			<span class="tracks__side-badge" aria-hidden="true">A</span>
+			<header class="tracks__side-header">
+				<h3 class="tracks__side-title">Side A</h3>
+				<span class="tracks__side-sub">— hovedfilm + ekstra</span>
+			</header>
+			{% for t in tracks %}{% if t.side == "A" %}
+				{% include "track-row.njk" %}
+			{% endif %}{% endfor %}
+		</article>
+
+		{# --- Side B card --- #}
+		<article class="tracks__side">
+			<span class="tracks__side-badge" aria-hidden="true">B</span>
+			<header class="tracks__side-header">
+				<h3 class="tracks__side-title">Side B</h3>
+				<span class="tracks__side-sub">— promo + testopptak</span>
+			</header>
+			{% for t in tracks %}{% if t.side == "B" %}
+				{% include "track-row.njk" %}
+			{% endif %}{% endfor %}
+		</article>
+
+	</div>
+
+</section>

@@ -1,0 +1,45 @@
+{# ============================================================
+	TAPE HEADER PARTIAL  —  src/_includes/tape-header.njk
+	============================================================
+
+	The top strip of the page: mini cassette SVG + RESERVEDEKK
+	wordmark + subtitle, followed by the five in-page anchor
+	links pulled from src/_data/nav.js.
+
+	Replaces the old Bootstrap navbar.njk. Anchors are plain
+	scroll links — no JS hijack — so the browser's native
+	smooth-scroll behavior (CSS `scroll-behavior: smooth`)
+	handles the jump.
+	============================================================ #}
+
+<header class="tape-header">
+
+	<a class="tape-header__brand" href="#top" aria-label="{{ site.name }} — toppen av siden">
+
+		{# --- Mini cassette icon (inline SVG — the design's custom mark) --- #}
+		<svg class="tape-header__cassette" width="32" height="22" viewBox="0 0 50 34"
+			aria-hidden="true" focusable="false">
+			<rect x="0" y="0" width="50" height="34" rx="2"
+				fill="var(--plastic)" stroke="var(--plastic-hi)" stroke-width="0.5" />
+			<rect x="6" y="5" width="38" height="14" fill="var(--label)" />
+			<circle cx="14" cy="12" r="3" fill="var(--plastic)" />
+			<circle cx="36" cy="12" r="3" fill="var(--plastic)" />
+			<rect x="8" y="24" width="34" height="6" fill="var(--plastic-mid)" />
+			<circle cx="14" cy="27" r="1" fill="var(--plastic-hi)" />
+			<circle cx="36" cy="27" r="1" fill="var(--plastic-hi)" />
+		</svg>
+
+		<span class="tape-header__wordmark">
+			<span class="tape-header__title">{{ site.name | upper }}</span>
+			<span class="tape-header__subtitle">EN MIXTAPE AV KENNY WANG · MMXI</span>
+		</span>
+
+	</a>
+
+	<nav class="tape-header__nav" aria-label="Seksjonsnavigasjon">
+		{% for item in nav %}
+			<a class="tape-header__navlink" href="{{ item.url }}">{{ item.label }}</a>
+		{% endfor %}
+	</nav>
+
+</header>

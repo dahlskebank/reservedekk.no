@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="1000"><style>
+    #light-icon {
+      display: inline;
+    }
+    #dark-icon {
+      display: none;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      #light-icon {
+        display: none;
+      }
+      #dark-icon {
+        display: inline;
+      }
+    }
+  </style><g id="light-icon"><svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="1000"><g><g transform="matrix(15.625,0,0,15.625,0,0)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Reservedekk" width="64" height="64"><g transform="translate(32 32) rotate(45) translate(-25 -17)">
+		<rect x="0" y="0" width="50" height="34" rx="2" fill="#0d0c0a" stroke="#3a342b" stroke-width="0.5"></rect>
+		<rect x="6" y="5" width="38" height="14" fill="#d9c179"></rect>
+		<circle cx="14" cy="12" r="3" fill="#0d0c0a"></circle>
+		<circle cx="36" cy="12" r="3" fill="#0d0c0a"></circle>
+		<rect x="8" y="24" width="34" height="6" fill="#1f1d19"></rect>
+		<circle cx="14" cy="27" r="1" fill="#3a342b"></circle>
+		<circle cx="36" cy="27" r="1" fill="#3a342b"></circle>
+	</g></svg></g></g></svg></g><g id="dark-icon"><svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="1000"><g><g transform="matrix(15.625,0,0,15.625,0,0)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Reservedekk" width="64" height="64"><g transform="translate(32 32) rotate(45) translate(-25 -17)">
+		<rect x="0" y="0" width="50" height="34" rx="2" fill="#e8dcb8" stroke="#b89d5f" stroke-width="0.5"></rect>
+		<rect x="6" y="5" width="38" height="14" fill="#1a1612"></rect>
+		<circle cx="14" cy="12" r="3" fill="#e8dcb8"></circle>
+		<circle cx="36" cy="12" r="3" fill="#e8dcb8"></circle>
+		<rect x="8" y="24" width="34" height="6" fill="#c9b985"></rect>
+		<circle cx="14" cy="27" r="1" fill="#b89d5f"></circle>
+		<circle cx="36" cy="27" r="1" fill="#b89d5f"></circle>
+	</g></svg></g></g></svg></g></svg>

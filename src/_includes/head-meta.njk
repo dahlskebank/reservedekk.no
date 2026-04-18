@@ -45,7 +45,7 @@
 		 The og:image should be 1200x630px for best results. #}
 <meta property="og:type" content="{{ ogType | default('website') }}">
 <meta property="og:site_name" content="{{ site.name }}">
-<meta property="og:locale" content="en_US">
+<meta property="og:locale" content="nb_NO">
 <meta property="og:url" content="{{ site.url }}{{ page.url }}">
 <meta property="og:title" content="{{ title | default(site.name) }}">
 <meta property="og:description" content="{{ description | default(site.description) }}">
@@ -66,8 +66,10 @@
 
 {# --- JSON-LD structured data ---
 		 Provides machine-readable site info to search engines.
-		 Default: WebSite schema. Pages can override by setting jsonLd
-		 in front matter or by extending the {% block jsonld %} block. #}
+		 Default: WebSite schema. `image` uses site.posterImage (the
+		 portrait film poster) because structured data wants the
+		 canonical product image, not the landscape social-preview
+		 crop served as og:image above. #}
 <script type="application/ld+json">
 {
 	"@context": "https://schema.org",
@@ -75,6 +77,7 @@
 	"name": "{{ site.name }}",
 	"url": "{{ site.url }}",
 	"description": "{{ description | default(site.description) }}",
+	"image": "{{ site.url }}{{ site.posterImage | default(site.ogImage) }}",
 	"author": {
 		"@type": "Person",
 		"name": "{{ site.author.name }}",
