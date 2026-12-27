@@ -23,6 +23,11 @@ Thumbs.db
 .env
 .env.*
 
+# Deploy lock, upload list and logs (they belong in _temp/deploy/)
+.deploy.lock
+deploy.batch
+*.log
+
 # Temp/scratch files
 _temp/
 

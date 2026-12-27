@@ -4,7 +4,9 @@
   "description": "Reservedekk.no — Eleventy + mixtape redesign",
   "scripts": {
     "start": "eleventy --serve",
-    "build": "eleventy && node scripts/minify.js"
+    "build": "eleventy && node scripts/minify.js",
+    "deploy": "npm run build && ./deploy.sh _site",
+    "deploy:batch": "node scripts/deploy-batch.mjs"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.0.0",
