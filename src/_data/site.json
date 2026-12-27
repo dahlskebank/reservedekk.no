@@ -22,6 +22,9 @@
 		"url": "https://danieldahl.com"
 	},
 
+	"_comment_showAuthor": "false = the author's name is not in the page head: no <meta name=\"author\"> and no author in the JSON-LD. Telegram shows that name in link previews, where it looks like the title of the site. true = both are printed.",
+	"showAuthor": false,
+
 	"_comment_seo": "Used in head-meta.njk for SEO and social sharing cards. themeColor matches the --bg / --ink token in style.css. Two images: ogImage is the landscape 1200x630 social preview; posterImage is the portrait film poster used in JSON-LD structured data.",
 	"themeColor": "#1a1612",
 	"ogImage": "/assets/img/og-image.jpg",
@@ -44,7 +47,7 @@
 		"'pendingUrl' points back to the dfault.it hub — on the hub itself this link is auto-disabled since it would point to itself."
 	],
 	"footer": {
-		"version": "v5.0.2-mixtape",
+		"version": "v5.0.3-mixtape",
 		"pendingLabel": "D-FAULT PENDING",
 		"pendingUrl": "https://dfault.it",
 		"copyrightName": "3F Video",

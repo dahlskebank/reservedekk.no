@@ -1,6 +1,6 @@
 {
   "name": "reservedekk-no",
-  "version": "5.0.1-mixtape",
+  "version": "5.0.3-mixtape",
   "description": "Reservedekk.no — Eleventy + mixtape redesign",
   "scripts": {
     "start": "eleventy --serve",

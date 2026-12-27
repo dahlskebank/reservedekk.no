@@ -1875,9 +1875,15 @@ section[id] {
 		   meaning tracks can't shrink below their items' min-content.
 		   Long pill labels ("Utgivelser", "Rulletekst") would then
 		   blow the grid past the viewport. minmax(0, …) lets the
-		   track shrink; any pill text that can't fit flows inside
-		   the cell naturally. */
+		   track shrink. A single word can't wrap though, so the pills
+		   also need the smaller side padding below. */
 		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+	/* 16 px side padding left too little room for "Utgivelser" at
+	   360 px: the text stuck out through the pill's right border. */
+	.tape-header__navlink {
+		padding-inline: var(--space-1);
+		text-align: center;
 	}
 
 	/* Credits window shorter — 320 was ~48% of iPhone SE height */
@@ -1903,6 +1909,14 @@ section[id] {
 	}
 	.press__grid {
 		grid-template-columns: 1fr;
+	}
+}
+
+/* ---- 350 px — below this the longest nav label is wider than its
+	pill even with 4 px padding, so the text gets one step smaller. */
+@media (max-width: 350px) {
+	.tape-header__navlink {
+		font-size: var(--fs-2xs);
 	}
 }
 

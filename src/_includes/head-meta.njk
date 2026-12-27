@@ -37,7 +37,9 @@
 
 {# --- SEO meta tags --- #}
 <meta name="description" content="{{ description | default(site.description) }}">
-{# <meta name="author" content="{{ site.author.name }}"> #}
+{# The author's name: only with showAuthor: true in site.json. Telegram shows it in link previews. #}
+{% if site.showAuthor %}<meta name="author" content="{{ site.author.name }}">
+{% endif %}
 <meta name="robots" content="{{ robots | default('index, follow') }}">
 
 {# --- Open Graph (Facebook, LinkedIn, Discord, etc.) ---
@@ -47,7 +49,10 @@
 <meta property="og:site_name" content="{{ site.name }}">
 <meta property="og:locale" content="nb_NO">
 <meta property="og:url" content="{{ site.url }}{{ page.url }}">
-<meta property="og:title" content="{{ title | default(site.name) }}">
+{# The home page has no `title`. og:title must not be the same as og:site_name, because Telegram then drops
+	 the title. So the home page shares as "Site Name – Description", like its <title>. #}
+{%- set shareTitle = title or (site.name ~ " – " ~ site.description) %}
+<meta property="og:title" content="{{ shareTitle }}">
 <meta property="og:description" content="{{ description | default(site.description) }}">
 <meta property="og:image" content="{{ site.url }}{{ ogImage | default(site.ogImage) }}">
 <meta property="og:image:type" content="image/jpeg">
@@ -57,7 +62,7 @@
 
 {# --- Twitter / X Card --- #}
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{{ title | default(site.name) }}">
+<meta name="twitter:title" content="{{ shareTitle }}">
 <meta name="twitter:description" content="{{ description | default(site.description) }}">
 <meta name="twitter:image" content="{{ site.url }}{{ ogImage | default(site.ogImage) }}">
 
@@ -77,11 +82,13 @@
 	"name": "{{ site.name }}",
 	"url": "{{ site.url }}",
 	"description": "{{ description | default(site.description) }}",
-	"image": "{{ site.url }}{{ site.posterImage | default(site.ogImage) }}",
+	"image": "{{ site.url }}{{ site.posterImage | default(site.ogImage) }}"
+	{%- if site.showAuthor %},
 	"author": {
 		"@type": "Person",
 		"name": "{{ site.author.name }}",
 		"url": "{{ site.author.url }}"
 	}
+	{%- endif %}
 }
 </script>
