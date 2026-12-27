@@ -98,8 +98,12 @@
 
 	/* -------- Vimeo iframe helpers -------- */
 	function buildSrc(vimeoId, autoplay) {
+		// badge=0 hides the owner's custom logo overlay (the small
+		// "3F Video" watermark on tracks 03/04 sits in the bottom-right
+		// corner and overlaps Vimeo's own fullscreen button on narrow
+		// mobile where the control bar shrinks).
 		let src = "https://player.vimeo.com/video/" + vimeoId +
-			"?title=0&byline=0&portrait=0&color=" + VIMEO_COLOR +
+			"?title=0&byline=0&portrait=0&badge=0&color=" + VIMEO_COLOR +
 			"&dnt=1&playsinline=1";
 		// Autoplay param in the URL is the most reliable way to kick
 		// playback after a track-row click. Browsers honor it because

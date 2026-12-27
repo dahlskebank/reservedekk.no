@@ -455,6 +455,12 @@ section[id] {
 	display: flex;
 	flex-direction: column;
 	gap: 20px;
+	/* Grid items default to min-width: auto, which lets a long nowrap
+	   track title in the cassette-player window (e.g. "BARISTA:
+	   RESERVEDEKK SPESIAL") force the grid track wider than the
+	   viewport on narrow mobile. `min-width: 0` lets the grid track
+	   shrink and the title's ellipsis kick in at the layout level. */
+	min-width: 0;
 }
 
 @media (min-width: 768px) {
@@ -500,22 +506,6 @@ section[id] {
 	filter: saturate(0.92) contrast(1.05);
 	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
 }
-.jcard-poster__stamp {
-	position: absolute;
-	bottom: -8px;
-	left: -12px;
-	padding: 7px 12px;
-	background: var(--label);
-	color: var(--ink);
-	font-family: var(--font-structural);
-	font-size: var(--fs-2xs);
-	letter-spacing: var(--tracking-caps-tight);
-	border: 1px solid var(--label-deep);
-	transform: rotate(-3deg);
-	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
-	z-index: 4;
-}
-
 /* ---- Cassette player (Vimeo iframe) -------------------------
 	Fake transport controls were removed — Vimeo's own controls
 	do the job. The "medietilsynsnummer" price sticker used to
@@ -1881,7 +1871,13 @@ section[id] {
 	   of flow-wrap so the second row doesn't orphan-center. */
 	.tape-header__nav {
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
+		/* minmax(0, 1fr) — plain 1fr defaults to minmax(auto, 1fr),
+		   meaning tracks can't shrink below their items' min-content.
+		   Long pill labels ("Utgivelser", "Rulletekst") would then
+		   blow the grid past the viewport. minmax(0, …) lets the
+		   track shrink; any pill text that can't fit flows inside
+		   the cell naturally. */
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
 
 	/* Credits window shorter — 320 was ~48% of iPhone SE height */

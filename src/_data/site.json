@@ -44,7 +44,7 @@
 		"'pendingUrl' points back to the dfault.it hub — on the hub itself this link is auto-disabled since it would point to itself."
 	],
 	"footer": {
-		"version": "v5.0.1-mixtape",
+		"version": "v5.0.2-mixtape",
 		"pendingLabel": "D-FAULT PENDING",
 		"pendingUrl": "https://dfault.it",
 		"copyrightName": "3F Video",
