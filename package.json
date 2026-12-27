@@ -6,7 +6,8 @@
     "start": "eleventy --serve",
     "build": "eleventy && node scripts/minify.js",
     "deploy": "npm run build && ./deploy.sh _site",
-    "deploy:batch": "node scripts/deploy-batch.mjs"
+    "deploy:batch": "node scripts/deploy-batch.mjs",
+    "check:upload": "node scripts/check-upload.mjs"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.0.0",
