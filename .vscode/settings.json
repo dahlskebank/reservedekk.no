@@ -1,0 +1,44 @@
+// VSCode workspace settings — applied only when this folder is open in VSCode.
+// Gives this project its own colour, so it's easy to tell which window is
+// which when several projects are open at once.
+{
+	// Peacock (extension: johnpapa.vscode-peacock)
+	// The brown is --ink-dim from src/assets/css/style.css. No other project
+	// uses brown. To change it: run "Peacock: Enter a Color" from the command
+	// palette, and Peacock rewrites the block below to match.
+	"peacock.color": "#5c4a33",
+
+	// The actual VSCode colours. Only the title bar, activity bar (left-edge
+	// icons) and status bar are tinted, never the editor or syntax colours.
+	// Works even without the Peacock extension. The badge is --label, the
+	// yellow of the cassette label.
+	"workbench.colorCustomizations": {
+		"activityBar.activeBackground": "#7d6445",
+		"activityBar.background": "#7d6445",
+		"activityBar.foreground": "#e7e7e7",
+		"activityBar.inactiveForeground": "#e7e7e799",
+		"activityBarBadge.background": "#223e31",
+		"activityBarBadge.foreground": "#e7e7e7",
+		"statusBar.background": "#5c4a33",
+		"statusBar.foreground": "#e7e7e7",
+		"statusBarItem.hoverBackground": "#7d6445",
+		"statusBarItem.remoteBackground": "#0b1510",
+		"statusBarItem.remoteForeground": "#e7e7e7",
+		"titleBar.activeBackground": "#5c4a33",
+		"titleBar.activeForeground": "#e7e7e7",
+		"titleBar.inactiveBackground": "#5c4a3399",
+		"titleBar.inactiveForeground": "#e7e7e799",
+		"commandCenter.border": "#e7e7e799",
+		"sash.hoverBorder": "#7d6445",
+		"activityBar.activeBorder": "#e7e7e7",
+		"activityBarTop.activeBackground": "#7d6445",
+		"activityBarTop.activeBorder": "#e7e7e7",
+		"activityBarTop.background": "#7d6445",
+		"activityBarTop.foreground": "#e7e7e7",
+		"activityBarTop.inactiveForeground": "#e7e7e799",
+		"commandCenter.foreground": "#e7e7e7",
+		"statusBar.debuggingBackground": "#5c4a33",
+		"statusBar.debuggingForeground": "#e7e7e7",
+		"statusBar.inactiveBackground": "#5c4a33"
+	}
+}
